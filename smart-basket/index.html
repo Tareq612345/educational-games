@@ -9,14 +9,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-1: #ecfdf5;
-      --bg-2: #eff6ff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #059669;
-      --accent: #0ea5e9;
+      --primary: #10b981;
       --danger: #ef4444;
       --gold: #f59e0b;
+      --text: #0f172a;
+      --muted: #64748b;
     }
 
     * {
@@ -27,28 +24,37 @@
       user-select: none;
     }
 
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
     body {
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(150deg, var(--bg-1) 0%, #f8fafc 50%, var(--bg-2) 100%);
-      color: var(--text);
-      min-height: 100vh;
+      background: radial-gradient(circle at top left, #064e3b 0%, #0f172a 55%, #1e1b4b 100%);
+      color: #fff;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
+      position: relative;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
     }
 
     header {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 2px solid #e2e8f0;
-      padding: 12px 20px;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 16px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
+      gap: 10px;
+      flex-shrink: 0;
       z-index: 20;
     }
 
@@ -58,220 +64,231 @@
       gap: 10px;
     }
 
-    .brand-icon {
-      width: 42px;
-      height: 42px;
+    .home-link {
+      width: 38px;
+      height: 38px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #059669, #10b981);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       color: #fff;
+      text-decoration: none;
       display: grid;
       place-items: center;
-      font-size: 1.35rem;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+      font-size: 1.1rem;
+      transition: transform 0.2s ease, background 0.2s ease;
     }
 
-    .brand h1 {
-      font-size: 1.25rem;
-      font-weight: 900;
-      line-height: 1.2;
-    }
+    .home-link:hover { background: rgba(255, 255, 255, 0.22); transform: scale(1.06); }
 
-    .brand p {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
+    .brand h1 { font-size: clamp(1rem, 2.5vw, 1.25rem); font-weight: 900; line-height: 1.15; }
+    .brand p { font-size: 0.75rem; color: #cbd5e1; display: none; }
+    @media (min-width: 640px) { .brand p { display: block; } }
 
-    .controls {
+    .hud {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    .stat-pill {
-      background: #f1f5f9;
-      border: 2px solid #e2e8f0;
+    .pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 999px;
-      padding: 5px 14px;
+      padding: 4px 12px;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: clamp(0.78rem, 2vw, 0.9rem);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
-    .stat-pill.stars {
-      background: #fef3c7;
-      border-color: #fde68a;
-      color: #b45309;
+    .pill.stars {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
     }
 
-    .stat-pill.timer {
-      background: #e0f2fe;
-      border-color: #bae6fd;
-      color: #0369a1;
+    .pill.combo {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      display: none;
+      animation: popIn 0.25s ease;
     }
+    .pill.combo.show { display: flex; }
 
     .btn-icon {
-      border: 2px solid #e2e8f0;
-      background: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
       border-radius: 12px;
-      padding: 6px 12px;
+      padding: 5px 10px;
       font-family: inherit;
-      font-weight: 700;
-      font-size: 0.88rem;
+      font-weight: 800;
+      font-size: 0.82rem;
       cursor: pointer;
-      color: var(--text);
-    }
-
-    .btn-icon:hover {
-      background: #f8fafc;
     }
 
     /* Mode Selector */
     .mode-bar {
       display: flex;
       justify-content: center;
-      gap: 8px;
-      padding: 14px 16px 6px;
+      gap: 6px;
+      padding: 8px 12px 4px;
+      flex-shrink: 0;
       flex-wrap: wrap;
     }
 
     .mode-btn {
       font-family: inherit;
-      border: 2px solid #e2e8f0;
-      background: #fff;
-      color: var(--muted);
-      padding: 7px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      padding: 5px 13px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 0.9rem;
+      font-size: clamp(0.74rem, 2vw, 0.86rem);
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .mode-btn.active {
-      background: var(--primary);
+      background: linear-gradient(135deg, #059669, #10b981);
       color: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45);
+      transform: scale(1.04);
     }
 
     /* Progress Bar */
     .progress-wrap {
-      max-width: 760px;
-      width: calc(100% - 32px);
-      margin: 10px auto 0;
+      max-width: 720px;
+      width: calc(100% - 28px);
+      margin: 6px auto 0;
+      flex-shrink: 0;
     }
 
     .progress-header {
       display: flex;
       justify-content: space-between;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       font-weight: 800;
-      color: var(--muted);
-      margin-bottom: 6px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
     }
 
     .progress-track {
-      height: 14px;
-      background: #e2e8f0;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.14);
       border-radius: 999px;
       overflow: hidden;
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
     }
 
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #10b981, #34d399);
+      background: linear-gradient(90deg, #10b981, #34d399, #fde047);
+      background-size: 200% 100%;
       border-radius: 999px;
       transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: shimmer 2.5s linear infinite;
     }
 
-    /* Stage */
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Main Stage */
     main {
       flex: 1;
+      min-height: 0;
       max-width: 860px;
       width: 100%;
       margin: 0 auto;
-      padding: 16px;
+      padding: 10px 14px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
+      gap: 12px;
     }
 
     .card-stage {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 240px;
       position: relative;
     }
 
     .hint-text {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 12px;
+      font-size: clamp(0.78rem, 2vw, 0.92rem);
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      text-align: center;
     }
 
     .sort-card {
-      width: 220px;
-      min-height: 220px;
-      background: #ffffff;
-      border-radius: 28px;
+      width: clamp(175px, 38vw, 235px);
+      height: clamp(185px, 32dvh, 240px);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      color: var(--text);
+      border-radius: 30px;
       border: 3px solid #e2e8f0;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.1);
+      box-shadow: 0 10px 0 #cbd5e1, 0 24px 50px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      padding: 20px;
+      gap: 10px;
+      padding: 16px;
       cursor: grab;
       touch-action: none;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
       position: relative;
       z-index: 10;
     }
 
     .sort-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 22px 45px rgba(15, 23, 42, 0.14);
+      transform: translateY(-5px) scale(1.02);
     }
 
     .sort-card.dragging {
       position: fixed;
       z-index: 999;
       cursor: grabbing;
-      transform: translate(-50%, -50%) scale(1.06) rotate(2deg);
-      box-shadow: 0 26px 55px rgba(15, 23, 42, 0.22);
-      border-color: var(--primary);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+      border-color: #10b981;
       transition: none;
     }
 
     .sort-card-emoji {
-      font-size: 4.5rem;
+      font-size: clamp(3.4rem, 9dvh, 4.8rem);
       line-height: 1;
       pointer-events: none;
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.15));
     }
 
     .sort-card-word {
-      font-size: 1.5rem;
+      font-size: clamp(1.2rem, 3.2vw, 1.55rem);
       font-weight: 900;
       color: #0f172a;
       pointer-events: none;
       text-align: center;
+      line-height: 1.15;
     }
 
     .sort-card-sub {
-      font-size: 0.85rem;
-      font-weight: 700;
+      font-size: 0.78rem;
+      font-weight: 800;
       color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 10px;
+      border-radius: 999px;
       pointer-events: none;
     }
 
@@ -279,69 +296,70 @@
     .baskets-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      padding-bottom: 10px;
+      gap: 14px;
+      flex-shrink: 0;
     }
 
     .basket {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
       border-radius: 26px;
       border: 3px solid #cbd5e1;
-      padding: 20px 16px;
+      padding: clamp(12px, 2.5dvh, 20px) 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+      box-shadow: 0 8px 0 #cbd5e1, 0 16px 32px rgba(0, 0, 0, 0.25);
       position: relative;
-      min-height: 140px;
-    }
-
-    .basket:hover {
-      transform: translateY(-4px);
     }
 
     .basket.left-basket {
       border-color: #34d399;
+      box-shadow: 0 8px 0 #10b981, 0 16px 32px rgba(0, 0, 0, 0.25);
       background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%);
     }
 
     .basket.right-basket {
       border-color: #fb923c;
+      box-shadow: 0 8px 0 #f97316, 0 16px 32px rgba(0, 0, 0, 0.25);
       background: linear-gradient(180deg, #ffffff 0%, #fff7ed 100%);
     }
 
+    .basket:hover { transform: translateY(-4px); }
+    .basket:active { transform: translateY(3px); }
+
     .basket.hovered {
-      transform: scale(1.05);
-      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.2);
+      transform: scale(1.06) translateY(-4px);
+      box-shadow: 0 0 0 6px rgba(52, 211, 153, 0.45), 0 10px 0 #10b981;
     }
 
     .basket.right-basket.hovered {
-      box-shadow: 0 0 0 6px rgba(249, 115, 22, 0.2);
+      box-shadow: 0 0 0 6px rgba(251, 146, 60, 0.45), 0 10px 0 #f97316;
     }
 
-    .basket-icon {
-      font-size: 2.6rem;
-      line-height: 1;
+    .basket.catch-bounce {
+      animation: catchBounce 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .basket-title {
-      font-size: 1.25rem;
-      font-weight: 900;
-      color: #0f172a;
-      text-align: center;
+    @keyframes catchBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.08) translateY(-4px); }
+      100% { transform: scale(1); }
     }
 
+    .basket-icon { font-size: clamp(2rem, 5dvh, 2.8rem); line-height: 1; }
+    .basket-title { font-size: clamp(1rem, 2.6vw, 1.28rem); font-weight: 900; text-align: center; }
     .basket-count {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 800;
       padding: 2px 12px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.06);
-      color: #475569;
+      background: rgba(15, 23, 42, 0.08);
+      color: #334155;
     }
 
     /* Animations */
@@ -354,160 +372,112 @@
     }
 
     .shake {
-      animation: shake 0.42s ease;
+      animation: shake 0.42s ease !important;
       border-color: var(--danger) !important;
       background: #fef2f2 !important;
     }
 
     @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.75); }
-      65% { opacity: 1; transform: scale(1.06); }
-      100% { opacity: 1; transform: scale(1); }
+      0% { opacity: 0; transform: scale(0.72) translateY(14px); }
+      65% { opacity: 1; transform: scale(1.05) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    .pop-in {
-      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
+    .pop-in { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-    .feedback-toast {
+    .float-score {
       position: fixed;
-      top: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 8px 20px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      color: #fff;
-      z-index: 60;
-      opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      font-weight: 900;
+      font-size: 1.3rem;
+      color: #fde047;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      animation: floatScore 0.85s ease-out forwards;
     }
 
-    .feedback-toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(4px);
+    @keyframes floatScore {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+      45% { opacity: 1; transform: translate(-50%, -28px) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -60px) scale(1); }
     }
-
-    .feedback-toast.good { background: #10b981; }
-    .feedback-toast.bad { background: #ef4444; }
 
     /* Victory Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(5px);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 100;
+      z-index: 150;
     }
 
-    .modal-backdrop.show {
-      display: flex;
-    }
+    .modal-backdrop.show { display: flex; }
 
     .modal {
       background: #fff;
-      border-radius: 30px;
-      max-width: 440px;
+      color: var(--text);
+      border-radius: 32px;
+      max-width: 430px;
       width: 100%;
-      padding: 32px 26px;
+      padding: 32px 24px;
       text-align: center;
-      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
-      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45), 0 10px 0 #cbd5e1;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .stars-rating {
-      font-size: 3rem;
-      margin-bottom: 10px;
-      letter-spacing: 6px;
-    }
+    .stars-rating { font-size: 3.1rem; margin-bottom: 8px; letter-spacing: 6px; }
+    .modal h2 { font-size: 1.75rem; font-weight: 900; margin-bottom: 6px; }
+    .modal p { font-size: 1.02rem; font-weight: 700; color: #334155; margin-bottom: 20px; }
 
-    .modal h2 {
-      font-size: 1.75rem;
-      font-weight: 900;
-      margin-bottom: 8px;
-    }
-
-    .modal p {
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 20px;
-    }
-
-    .modal-stats {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
+    .modal-stats { display: flex; gap: 12px; margin-bottom: 22px; }
     .modal-stat {
       flex: 1;
       background: #f8fafc;
       border: 2px solid #e2e8f0;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 12px;
     }
-
-    .modal-stat strong {
-      display: block;
-      font-size: 1.4rem;
-      font-weight: 900;
-      color: var(--primary);
-    }
-
-    .modal-stat span {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
+    .modal-stat strong { display: block; font-size: 1.45rem; font-weight: 900; color: #059669; }
+    .modal-stat span { font-size: 0.82rem; color: var(--muted); font-weight: 800; }
 
     .play-again-btn {
       width: 100%;
       border: none;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 14px 24px;
       font-family: inherit;
-      font-size: 1.12rem;
-      font-weight: 800;
+      font-size: 1.15rem;
+      font-weight: 900;
       color: #fff;
       background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 6px 0 #047857, 0 12px 24px rgba(16, 185, 129, 0.35);
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
     }
-
-    @media (max-width: 600px) {
-      .sort-card {
-        width: 190px;
-        min-height: 190px;
-      }
-      .sort-card-emoji { font-size: 3.8rem; }
-      .sort-card-word { font-size: 1.3rem; }
-      .basket { min-height: 120px; padding: 14px 10px; }
-      .basket-title { font-size: 1.05rem; }
-    }
+    .play-again-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #047857; }
   </style>
 </head>
 <body>
+  <canvas id="confettiCanvas"></canvas>
+
   <header>
     <div class="brand">
-      <div class="brand-icon">🧺</div>
+      <a class="home-link" href="../" title="الصفحة الرئيسية">🏠</a>
       <div>
         <h1>السلة الذكية</h1>
         <p>اسحب البطاقة للسلة الصحيحة أو اضغط على السلة</p>
       </div>
     </div>
 
-    <div class="controls">
-      <div class="stat-pill stars">⭐ النجوم: <span id="starsVal">0</span></div>
-      <div class="stat-pill timer">⏱️ <span id="timerVal">00:00</span></div>
-      <button class="btn-icon" id="soundToggle">🔊 الصوت</button>
-      <button class="btn-icon" id="resetBtn">🔄 إعادة</button>
+    <div class="hud">
+      <div class="pill combo" id="comboPill">🔥 ×<span id="comboVal">2</span></div>
+      <div class="pill stars">⭐ <span id="starsVal">0</span></div>
+      <div class="pill">⏱️ <span id="timerVal">00:00</span></div>
+      <button class="btn-icon" id="soundToggle">🔊</button>
+      <button class="btn-icon" id="resetBtn">🔄</button>
     </div>
   </header>
 
@@ -527,11 +497,9 @@
     </div>
   </div>
 
-  <div class="feedback-toast" id="toast"></div>
-
   <main>
-    <div class="card-stage" id="cardStage">
-      <div class="hint-text">اسحب البطاقة إلى السلة المناسبة بالأسفل 👇</div>
+    <div class="card-stage">
+      <div class="hint-text">اسحب البطاقة للسلة المناسبة أو اضغط على السلة 👇</div>
       <div id="cardHolder"></div>
     </div>
 
@@ -543,7 +511,7 @@
       </div>
 
       <div class="basket right-basket" id="basketB" data-cat="B">
-        <div class="basket-icon" id="basketBIcon">🍔</div>
+        <div class="basket-icon" id="basketBIcon">🍟</div>
         <div class="basket-title" id="basketBTitle">أكل غير صحي</div>
         <div class="basket-count" id="basketBCount">0 عناصر</div>
       </div>
@@ -615,11 +583,11 @@
       }
     };
 
-    // Web Audio API
+    // Audio
     let audioCtx = null;
     let soundEnabled = true;
 
-    function playTone(freq, duration, type = 'sine', delay = 0, vol = 0.14) {
+    function playTone(freq, dur, type = 'sine', delay = 0, vol = 0.14) {
       if (!soundEnabled) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -629,26 +597,69 @@
         osc.type = type;
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
         gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(audioCtx.currentTime + delay);
-        osc.stop(audioCtx.currentTime + delay + duration);
+        osc.stop(audioCtx.currentTime + delay + dur);
       } catch (e) {}
     }
 
-    function playGood() {
-      playTone(587.33, 0.12, 'triangle', 0);
-      playTone(880, 0.2, 'triangle', 0.08);
+    function playGood(streak) {
+      const b = Math.min(streak * 35, 200);
+      playTone(587.33 + b, 0.12, 'triangle', 0);
+      playTone(880 + b, 0.2, 'triangle', 0.08);
     }
 
     function playBad() {
-      playTone(210, 0.15, 'sawtooth', 0, 0.08);
-      playTone(160, 0.2, 'sawtooth', 0.1, 0.08);
+      playTone(210, 0.14, 'sawtooth', 0, 0.07);
+      playTone(160, 0.2, 'sawtooth', 0.09, 0.07);
     }
 
     function playWin() {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.25, 'triangle', i * 0.1, 0.15));
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.25, 'triangle', i * 0.1, 0.16));
+    }
+
+    // Confetti
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnim = null;
+
+    function launchConfetti() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#10b981', '#f59e0b', '#0ea5e9', '#ec4899', '#6366f1', '#fde047'];
+      confettiPieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 200,
+        w: 8 + Math.random() * 7,
+        h: 5 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 10,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      renderConfetti();
+    }
+
+    function renderConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      for (const p of confettiPieces) {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+        if (p.y < canvas.height + 30) alive = true;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      if (alive) confettiAnim = requestAnimationFrame(renderConfetti);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
 
     // State
@@ -656,6 +667,7 @@
     let deck = [];
     let currentIndex = 0;
     let stars = 0;
+    let streak = 0;
     let firstTryCorrect = 0;
     let hadMistakeOnCurrent = false;
     let totalAttempts = 0;
@@ -671,9 +683,10 @@
     const basketB = document.getElementById('basketB');
     const starsVal = document.getElementById('starsVal');
     const timerVal = document.getElementById('timerVal');
+    const comboPill = document.getElementById('comboPill');
+    const comboVal = document.getElementById('comboVal');
     const progressText = document.getElementById('progressText');
     const progressFill = document.getElementById('progressFill');
-    const toast = document.getElementById('toast');
     const victoryModal = document.getElementById('victoryModal');
 
     function shuffle(arr) {
@@ -691,11 +704,14 @@
       return `${m}:${s}`;
     }
 
-    function showToast(msg, isGood) {
-      toast.textContent = msg;
-      toast.className = `feedback-toast show ${isGood ? 'good' : 'bad'}`;
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => toast.classList.remove('show'), 1100);
+    function spawnFloat(x, y, text) {
+      const el = document.createElement('div');
+      el.className = 'float-score';
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 850);
     }
 
     function startTimer() {
@@ -713,6 +729,7 @@
       deck = shuffle(mode.items);
       currentIndex = 0;
       stars = 0;
+      streak = 0;
       firstTryCorrect = 0;
       hadMistakeOnCurrent = false;
       totalAttempts = 0;
@@ -725,6 +742,7 @@
       document.getElementById('basketBTitle').textContent = mode.catB.title;
 
       victoryModal.classList.remove('show');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       updateHUD();
       renderCurrentCard();
       startTimer();
@@ -737,6 +755,12 @@
       progressFill.style.width = `${(currentIndex / total) * 100}%`;
       document.getElementById('basketACount').textContent = `${countA} عناصر`;
       document.getElementById('basketBCount').textContent = `${countB} عناصر`;
+      if (streak >= 2) {
+        comboVal.textContent = streak;
+        comboPill.classList.add('show');
+      } else {
+        comboPill.classList.remove('show');
+      }
     }
 
     function renderCurrentCard() {
@@ -765,61 +789,56 @@
       if (!currentCardEl) return;
       e.preventDefault();
       isDragging = true;
+      const startX = e.clientX;
       currentCardEl.classList.add('dragging');
       currentCardEl.style.left = `${e.clientX}px`;
       currentCardEl.style.top = `${e.clientY}px`;
 
-      window.addEventListener('pointermove', onPointerMove);
-      window.addEventListener('pointerup', onPointerUp);
-      window.addEventListener('pointercancel', onPointerCancel);
+      function onMove(ev) {
+        if (!isDragging || !currentCardEl) return;
+        const tilt = Math.max(-14, Math.min(14, (ev.clientX - startX) * 0.08));
+        currentCardEl.style.left = `${ev.clientX}px`;
+        currentCardEl.style.top = `${ev.clientY}px`;
+        currentCardEl.style.transform = `translate(-50%, -50%) scale(1.06) rotate(${tilt}deg)`;
+
+        basketA.classList.remove('hovered');
+        basketB.classList.remove('hovered');
+        const hovered = getHoveredBasket(ev.clientX, ev.clientY);
+        if (hovered) hovered.classList.add('hovered');
+      }
+
+      function cleanup() {
+        isDragging = false;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', cleanup);
+        basketA.classList.remove('hovered');
+        basketB.classList.remove('hovered');
+        if (currentCardEl) {
+          currentCardEl.classList.remove('dragging');
+          currentCardEl.style.left = '';
+          currentCardEl.style.top = '';
+          currentCardEl.style.transform = '';
+        }
+      }
+
+      function onUp(ev) {
+        const targetBasket = getHoveredBasket(ev.clientX, ev.clientY);
+        cleanup();
+        if (targetBasket) evaluateChoice(targetBasket.dataset.cat, targetBasket);
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', cleanup);
     }
 
     function getHoveredBasket(x, y) {
       for (const b of [basketA, basketB]) {
         const r = b.getBoundingClientRect();
-        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
-          return b;
-        }
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return b;
       }
       return null;
-    }
-
-    function onPointerMove(e) {
-      if (!isDragging || !currentCardEl) return;
-      currentCardEl.style.left = `${e.clientX}px`;
-      currentCardEl.style.top = `${e.clientY}px`;
-
-      basketA.classList.remove('hovered');
-      basketB.classList.remove('hovered');
-      const hovered = getHoveredBasket(e.clientX, e.clientY);
-      if (hovered) hovered.classList.add('hovered');
-    }
-
-    function resetDrag() {
-      isDragging = false;
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerCancel);
-      basketA.classList.remove('hovered');
-      basketB.classList.remove('hovered');
-      if (currentCardEl) {
-        currentCardEl.classList.remove('dragging');
-        currentCardEl.style.left = '';
-        currentCardEl.style.top = '';
-      }
-    }
-
-    function onPointerCancel() {
-      resetDrag();
-    }
-
-    function onPointerUp(e) {
-      if (!isDragging) return;
-      const targetBasket = getHoveredBasket(e.clientX, e.clientY);
-      resetDrag();
-      if (targetBasket) {
-        evaluateChoice(targetBasket.dataset.cat, targetBasket);
-      }
     }
 
     function evaluateChoice(chosenCat, basketEl) {
@@ -828,20 +847,28 @@
       totalAttempts++;
 
       if (chosenCat === item.cat) {
-        playGood();
+        streak++;
+        playGood(streak);
         if (!hadMistakeOnCurrent) firstTryCorrect++;
         stars++;
         if (chosenCat === 'A') countA++;
         else countB++;
 
+        basketEl.classList.remove('catch-bounce');
+        void basketEl.offsetWidth;
+        basketEl.classList.add('catch-bounce');
+
+        const br = basketEl.getBoundingClientRect();
+        spawnFloat(br.left + br.width / 2, br.top + 10, '+1 ⭐');
+
         currentIndex++;
         updateHUD();
-        showToast('إجابة صحيحة! ⭐', true);
         renderCurrentCard();
       } else {
+        streak = 0;
+        updateHUD();
         playBad();
         hadMistakeOnCurrent = true;
-        showToast('حاول مرة أخرى! 💪', false);
         if (currentCardEl) {
           currentCardEl.classList.remove('shake');
           void currentCardEl.offsetWidth;
@@ -860,6 +887,7 @@
     function finishGame() {
       clearInterval(timerId);
       playWin();
+      launchConfetti();
       const total = deck.length;
       const ratio = firstTryCorrect / total;
       let starIcons = '⭐';
@@ -867,16 +895,22 @@
       else if (ratio >= 0.6) starIcons = '⭐⭐';
 
       document.getElementById('starsRating').textContent = starIcons;
-      document.getElementById('modalHeading').textContent = ratio === 1 ? 'أحسنت! أداء ممتاز!' : 'عمل رائع!';
+      document.getElementById('modalHeading').textContent = ratio === 1 ? 'مذهل! إجابات مثالية!' : 'أحسنت!';
       document.getElementById('modalSummary').textContent = `أجبت على ${firstTryCorrect} من ${total} بشكل صحيح من المحاولة الأولى`;
       document.getElementById('finalTime').textContent = formatTime(seconds);
       document.getElementById('finalAttempts').textContent = totalAttempts;
       victoryModal.classList.add('show');
     }
 
-    // Click/Tap on baskets directly
     basketA.addEventListener('click', () => evaluateChoice('A', basketA));
     basketB.addEventListener('click', () => evaluateChoice('B', basketB));
+
+    // Keyboard support for desktop/laptop
+    window.addEventListener('keydown', (e) => {
+      if (victoryModal.classList.contains('show')) return;
+      if (e.key === 'ArrowRight') evaluateChoice('A', basketA);
+      if (e.key === 'ArrowLeft') evaluateChoice('B', basketB);
+    });
 
     document.getElementById('modeBar').addEventListener('click', (e) => {
       const btn = e.target.closest('.mode-btn');
@@ -891,7 +925,7 @@
     document.getElementById('playAgainBtn').addEventListener('click', initGame);
     document.getElementById('soundToggle').addEventListener('click', (e) => {
       soundEnabled = !soundEnabled;
-      e.currentTarget.textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
+      e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
     });
 
     initGame();

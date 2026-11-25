@@ -9,18 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-start: #eef6ff;
-      --bg-end: #fdf4ff;
-      --surface: #ffffff;
+      --bg-1: #0f172a;
+      --bg-2: #1e1b4b;
+      --primary: #6366f1;
+      --primary-dark: #4338ca;
+      --accent: #0ea5e9;
+      --success: #10b981;
+      --danger: #ef4444;
+      --gold: #f59e0b;
       --text: #0f172a;
       --muted: #64748b;
-      --primary: #4f46e5;
-      --primary-light: #e0e7ff;
-      --success: #10b981;
-      --success-bg: #d1fae5;
-      --danger: #ef4444;
-      --shadow-color: #1e293b;
-      --radius: 22px;
     }
 
     * {
@@ -31,29 +29,39 @@
       user-select: none;
     }
 
-    body {
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(135deg, var(--bg-start) 0%, #f8fafc 50%, var(--bg-end) 100%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
     }
 
-    /* Header */
-    header {
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(10px);
-      border-bottom: 2px solid #e2e8f0;
-      padding: 12px 20px;
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #312e81 0%, #1e1b4b 45%, #0f172a 100%);
+      color: #fff;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    /* Compact Glass Header */
+    header {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 16px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
+      gap: 10px;
+      flex-shrink: 0;
       z-index: 20;
     }
 
@@ -63,465 +71,500 @@
       gap: 10px;
     }
 
-    .brand-icon {
-      width: 42px;
-      height: 42px;
+    .home-link {
+      width: 38px;
+      height: 38px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       color: #fff;
+      text-decoration: none;
       display: grid;
       place-items: center;
-      font-size: 1.35rem;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+      font-size: 1.1rem;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .home-link:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: scale(1.06);
     }
 
     .brand h1 {
-      font-size: 1.25rem;
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
       font-weight: 900;
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     .brand p {
-      font-size: 0.8rem;
-      color: var(--muted);
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      display: none;
     }
 
-    .controls {
+    @media (min-width: 640px) {
+      .brand p { display: block; }
+    }
+
+    .hud {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    .stat-pill {
-      background: #f1f5f9;
-      border: 2px solid #e2e8f0;
+    .pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 999px;
-      padding: 6px 14px;
+      padding: 4px 12px;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: clamp(0.78rem, 2vw, 0.9rem);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
-    .stat-pill.score {
-      background: #fef3c7;
-      border-color: #fde68a;
-      color: #b45309;
+    .pill.score {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
     }
 
-    .stat-pill.progress {
-      background: #e0e7ff;
-      border-color: #c7d2fe;
-      color: #3730a3;
+    .pill.combo {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      display: none;
+      animation: popIn 0.25s ease;
     }
+
+    .pill.combo.show { display: flex; }
 
     .btn-icon {
-      border: 2px solid #e2e8f0;
-      background: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
       border-radius: 12px;
-      padding: 7px 12px;
+      padding: 5px 10px;
       font-family: inherit;
-      font-weight: 700;
-      font-size: 0.9rem;
+      font-weight: 800;
+      font-size: 0.82rem;
       cursor: pointer;
-      color: var(--text);
-      transition: all 0.15s ease;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    .btn-icon:hover {
-      background: #f8fafc;
-      border-color: #cbd5e1;
-    }
+    .btn-icon:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-icon:active { transform: scale(0.95); }
 
     /* Theme Bar */
     .theme-bar {
       display: flex;
       justify-content: center;
-      gap: 8px;
-      padding: 14px 16px 4px;
+      gap: 6px;
+      padding: 8px 12px 4px;
+      flex-shrink: 0;
       flex-wrap: wrap;
     }
 
     .theme-btn {
       font-family: inherit;
-      border: 2px solid #e2e8f0;
-      background: #fff;
-      color: var(--muted);
-      padding: 7px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      padding: 5px 13px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 0.9rem;
+      font-size: clamp(0.75rem, 2vw, 0.88rem);
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .theme-btn.active {
-      background: var(--primary);
+      background: linear-gradient(135deg, #6366f1, #0ea5e9);
       color: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45);
+      transform: scale(1.04);
     }
 
-    /* Split Board */
+    /* Main Split Board — ALWAYS fits in viewport without scrolling */
     main {
       flex: 1;
-      max-width: 1120px;
+      min-height: 0;
+      max-width: 1100px;
       width: 100%;
       margin: 0 auto;
-      padding: 16px;
+      padding: 8px 14px 12px;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      align-items: stretch;
+      gap: 14px;
     }
 
     .panel {
-      background: rgba(255, 255, 255, 0.85);
-      border-radius: 28px;
-      padding: 18px;
-      border: 2px solid #e2e8f0;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 26px;
+      padding: 12px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.9);
       display: flex;
       flex-direction: column;
+      min-height: 0;
     }
 
     .panel-title {
       text-align: center;
-      font-weight: 800;
-      font-size: 1.08rem;
-      margin-bottom: 14px;
-      padding: 8px 14px;
+      font-weight: 900;
+      font-size: clamp(0.85rem, 2vw, 1.02rem);
+      margin-bottom: 10px;
+      padding: 6px 12px;
       border-radius: 14px;
-      background: #f1f5f9;
-      color: #334155;
+      flex-shrink: 0;
     }
 
-    .panel.items-panel .panel-title {
-      background: #e0f2fe;
-      color: #0369a1;
+    .items-panel .panel-title {
+      background: linear-gradient(135deg, #e0e7ff, #bae6fd);
+      color: #1e3a8a;
     }
 
-    .panel.shadows-panel .panel-title {
-      background: #f1f5f9;
+    .shadows-panel .panel-title {
+      background: #e2e8f0;
       color: #1e293b;
     }
 
     .cards-grid {
+      flex: 1;
+      min-height: 0;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-      flex: 1;
-      align-content: center;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 10px;
     }
 
-    /* Draggable Item Card */
+    /* Desktop / Wide Tablet: 3x2 looks super balanced */
+    @media (min-width: 820px) and (min-height: 540px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: 14px;
+      }
+    }
+
+    /* Slots & Cards */
     .item-slot {
-      aspect-ratio: 1 / 1;
-      min-height: 110px;
-      border-radius: var(--radius);
-      background: #f8fafc;
-      border: 2px dashed #e2e8f0;
+      border-radius: 20px;
+      background: #f1f5f9;
+      border: 2px dashed #cbd5e1;
       display: flex;
       align-items: center;
       justify-content: center;
+      min-height: 0;
       position: relative;
     }
 
     .item-card {
       width: 100%;
       height: 100%;
-      background: #ffffff;
-      border-radius: var(--radius);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 20px;
       border: 2px solid #e2e8f0;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 6px 0 #cbd5e1, 0 10px 20px rgba(15, 23, 42, 0.1);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px;
+      gap: 4px;
+      padding: 6px;
       cursor: grab;
       touch-action: none;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, opacity 0.2s ease, border-color 0.2s ease;
       position: relative;
+      animation: cardEnter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: scale(0.7) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .item-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 24px rgba(79, 70, 229, 0.15);
-      border-color: #a5b4fc;
+      transform: translateY(-4px);
+      border-color: #818cf8;
+      box-shadow: 0 9px 0 #a5b4fc, 0 16px 28px rgba(99, 102, 241, 0.22);
+    }
+
+    .item-card.selected {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.35), 0 8px 0 #818cf8;
+      transform: translateY(-4px) scale(1.03);
     }
 
     .item-card.dragging-source {
-      opacity: 0.25;
-      transform: scale(0.95);
+      opacity: 0.2;
+      transform: scale(0.9);
+      box-shadow: none;
     }
 
     .item-card.matched-hidden {
       opacity: 0;
       pointer-events: none;
-      transform: scale(0.8);
+      transform: scale(0.5);
     }
 
     .item-card svg {
-      width: 68%;
-      height: 68%;
+      width: 65%;
+      height: 65%;
+      max-height: 92px;
       pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.12));
     }
 
     .item-label {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: #334155;
+      font-size: clamp(0.72rem, 1.8vw, 0.92rem);
+      font-weight: 900;
+      color: #1e293b;
       pointer-events: none;
+      line-height: 1.1;
     }
 
-    /* Shadow Drop Zone */
+    /* Shadow Drop Zones */
     .shadow-zone {
-      aspect-ratio: 1 / 1;
-      min-height: 110px;
-      border-radius: var(--radius);
+      border-radius: 20px;
       background: #f8fafc;
       border: 3px dashed #cbd5e1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 10px;
+      padding: 6px;
+      min-height: 0;
       position: relative;
-      transition: all 0.2s ease;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: cardEnter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
     }
 
     .shadow-zone.hovered {
-      border-color: var(--primary);
-      background: var(--primary-light);
-      transform: scale(1.03);
-      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+      border-color: #6366f1;
+      border-style: solid;
+      background: #eef2ff;
+      transform: scale(1.05);
+      box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.22);
     }
 
     .shadow-zone.matched {
       border-style: solid;
       border-color: var(--success);
-      background: #ecfdf5;
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.18);
-      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+      box-shadow: 0 6px 0 #6ee7b7, 0 12px 24px rgba(16, 185, 129, 0.22);
+      animation: matchPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: default;
+    }
+
+    @keyframes matchPop {
+      0% { transform: scale(0.82); }
+      55% { transform: scale(1.1); }
+      100% { transform: scale(1); }
     }
 
     .shadow-zone svg {
       width: 68%;
       height: 68%;
+      max-height: 96px;
       pointer-events: none;
-      transition: filter 0.3s ease;
+      transition: filter 0.35s ease, transform 0.35s ease;
     }
 
-    /* Silhouette rendering: turns any colorful SVG into a crisp dark silhouette */
     .shadow-zone:not(.matched) svg {
-      filter: brightness(0) saturate(100%) opacity(0.82);
+      filter: brightness(0) saturate(100%) opacity(0.8);
+    }
+
+    .shadow-zone.hovered:not(.matched) svg {
+      transform: scale(1.08);
+      filter: brightness(0) saturate(100%) opacity(0.95);
     }
 
     .check-badge {
       position: absolute;
-      top: 8px;
-      left: 8px;
-      width: 30px;
-      height: 30px;
+      top: 6px;
+      left: 6px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: var(--success);
       color: #fff;
       display: grid;
       place-items: center;
       font-weight: 900;
-      font-size: 1rem;
-      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
-      animation: popIn 0.3s ease;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4);
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    /* Floating drag ghost */
+    /* Drag Ghost */
     .drag-ghost {
       position: fixed;
       z-index: 999;
       pointer-events: none;
-      transform: translate(-50%, -50%) scale(1.08);
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
-      border-color: var(--primary);
-      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.1) rotate(-2deg);
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.35);
+      border-color: #6366f1;
+      transition: none !important;
     }
 
-    /* Animations */
+    /* Shake & Pop */
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px) rotate(-2deg); }
-      40% { transform: translateX(8px) rotate(2deg); }
-      60% { transform: translateX(-6px) rotate(-1deg); }
-      80% { transform: translateX(6px) rotate(1deg); }
+      20% { transform: translateX(-8px) rotate(-3deg); }
+      40% { transform: translateX(8px) rotate(3deg); }
+      60% { transform: translateX(-6px) rotate(-2deg); }
+      80% { transform: translateX(6px) rotate(2deg); }
     }
 
     .shake {
-      animation: shake 0.42s ease;
+      animation: shake 0.42s ease !important;
       border-color: var(--danger) !important;
       background: #fef2f2 !important;
     }
 
     @keyframes popIn {
-      0% { transform: scale(0.75); }
-      60% { transform: scale(1.08); }
-      100% { transform: scale(1); }
+      from { opacity: 0; transform: scale(0.7); }
+      to { opacity: 1; transform: scale(1); }
     }
 
-    /* Sparkle particles */
+    /* Floating Score & Sparkles */
+    .float-score {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: #10b981;
+      text-shadow: 0 2px 8px rgba(255, 255, 255, 0.9);
+      z-index: 1000;
+      animation: floatScore 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes floatScore {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+      40% { opacity: 1; transform: translate(-50%, -26px) scale(1.2); }
+      100% { opacity: 0; transform: translate(-50%, -58px) scale(1); }
+    }
+
     .sparkle {
       position: fixed;
       pointer-events: none;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       z-index: 1000;
-      animation: floatUp 0.8s ease-out forwards;
+      animation: sparkleOut 0.8s ease-out forwards;
     }
 
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0deg); }
-      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(40deg); }
+    @keyframes sparkleOut {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.5) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(50deg); }
     }
 
     /* Victory Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(5px);
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 100;
+      z-index: 150;
     }
 
-    .modal-backdrop.show {
-      display: flex;
-      animation: fadeIn 0.25s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
+    .modal-backdrop.show { display: flex; }
 
     .modal {
       background: #fff;
-      border-radius: 30px;
-      max-width: 440px;
+      color: var(--text);
+      border-radius: 32px;
+      max-width: 430px;
       width: 100%;
-      padding: 32px 26px;
+      padding: 32px 24px;
       text-align: center;
-      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
-      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45), 0 10px 0 #cbd5e1;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .modal-trophy {
-      font-size: 4rem;
-      margin-bottom: 8px;
+      font-size: 4.2rem;
+      margin-bottom: 6px;
+      animation: bob 2.4s ease-in-out infinite;
     }
 
-    .modal h2 {
-      font-size: 1.8rem;
-      font-weight: 900;
-      color: #0f172a;
-      margin-bottom: 8px;
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
     }
 
-    .modal p {
-      color: var(--muted);
-      font-size: 1.05rem;
-      margin-bottom: 20px;
-    }
+    .modal h2 { font-size: 1.75rem; font-weight: 900; margin-bottom: 6px; }
+    .modal p { color: var(--muted); font-size: 1rem; font-weight: 700; margin-bottom: 20px; }
 
     .modal-stats {
       display: flex;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 24px;
+      gap: 12px;
+      margin-bottom: 22px;
     }
 
     .modal-stat {
+      flex: 1;
       background: #f8fafc;
       border: 2px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 12px 18px;
-      flex: 1;
+      border-radius: 18px;
+      padding: 12px;
     }
 
-    .modal-stat strong {
-      display: block;
-      font-size: 1.5rem;
-      font-weight: 900;
-      color: var(--primary);
-    }
-
-    .modal-stat span {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
+    .modal-stat strong { display: block; font-size: 1.5rem; font-weight: 900; color: var(--primary); }
+    .modal-stat span { font-size: 0.82rem; color: var(--muted); font-weight: 800; }
 
     .play-again-btn {
       width: 100%;
       border: none;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 14px 24px;
       font-family: inherit;
       font-size: 1.15rem;
-      font-weight: 800;
+      font-weight: 900;
       color: #fff;
       background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      box-shadow: 0 6px 0 #3730a3, 0 12px 24px rgba(79, 70, 229, 0.35);
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
       transition: transform 0.15s ease;
     }
 
-    .play-again-btn:hover {
-      transform: translateY(-2px);
-    }
+    .play-again-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #3730a3; }
 
-    @media (max-width: 720px) {
-      main {
-        gap: 12px;
-        padding: 12px;
-      }
-      .panel {
-        padding: 12px;
-        border-radius: 20px;
-      }
-      .cards-grid {
-        gap: 10px;
-      }
-      .item-slot, .shadow-zone {
-        min-height: 92px;
-      }
-      .item-label {
-        font-size: 0.78rem;
-      }
-      header {
-        padding: 10px 14px;
-      }
+    @media (max-width: 560px) {
+      main { gap: 8px; padding: 6px 8px 10px; }
+      .panel { padding: 8px; border-radius: 20px; }
+      .cards-grid { gap: 7px; }
+      .item-card, .shadow-zone, .item-slot { border-radius: 14px; }
+      .item-card { box-shadow: 0 4px 0 #cbd5e1; }
+      .check-badge { width: 22px; height: 22px; font-size: 0.75rem; top: 4px; left: 4px; }
     }
   </style>
 </head>
 <body>
+  <canvas id="confettiCanvas"></canvas>
+
   <header>
     <div class="brand">
-      <div class="brand-icon">🧩</div>
+      <a class="home-link" href="../" title="الصفحة الرئيسية">🏠</a>
       <div>
         <h1>لعبة الشكل وظله</h1>
-        <p>اسحب كل عنصر ملون وضعه فوق ظله الصحيح</p>
+        <p>اسحب الشكل أو اضغط عليه ثم اضغط على ظله المطابق</p>
       </div>
     </div>
 
-    <div class="controls">
-      <div class="stat-pill score">⭐ النقاط: <span id="scoreVal">0</span></div>
-      <div class="stat-pill progress">✅ المطابقة: <span id="matchVal">0 / 6</span></div>
-      <button class="btn-icon" id="soundToggle" title="تشغيل/إيقاف الصوت">🔊 الصوت</button>
-      <button class="btn-icon" id="resetBtn" title="إعادة اللعب">🔄 إعادة</button>
+    <div class="hud">
+      <div class="pill combo" id="comboPill">🔥 ×<span id="comboVal">2</span></div>
+      <div class="pill score">⭐ <span id="scoreVal">0</span></div>
+      <div class="pill">✅ <span id="matchVal">0/6</span></div>
+      <button class="btn-icon" id="soundToggle">🔊</button>
+      <button class="btn-icon" id="resetBtn">🔄</button>
     </div>
   </header>
 
@@ -539,7 +582,7 @@
     </section>
 
     <section class="panel shadows-panel">
-      <div class="panel-title">🌑 الظلال (اسحب هنا)</div>
+      <div class="panel-title">🌑 الظلال المطابقة</div>
       <div class="cards-grid" id="shadowsGrid"></div>
     </section>
   </main>
@@ -547,12 +590,12 @@
   <div class="modal-backdrop" id="victoryModal">
     <div class="modal">
       <div class="modal-trophy">🏆</div>
-      <h2>أحسنت! عمل رائع!</h2>
-      <p>لقد طابقت جميع الأشكال بظلالها بنجاح</p>
+      <h2>مذهل! أحسنت!</h2>
+      <p>أكملت مطابقة جميع الأشكال بنجاح تام</p>
       <div class="modal-stats">
         <div class="modal-stat">
           <strong id="finalScore">0</strong>
-          <span>إجمالي النقاط</span>
+          <span>النقاط النهائية</span>
         </div>
         <div class="modal-stat">
           <strong id="finalAccuracy">100%</strong>
@@ -564,143 +607,46 @@
   </div>
 
   <script>
-    // Custom crisp SVG illustrations with distinct silhouettes
     const THEMES = {
       fruits: [
-        {
-          id: 'apple',
-          name: 'تفاحة',
-          svg: `<svg viewBox="0 0 100 100"><path d="M50 26 C35 18, 18 28, 20 52 C22 76, 38 88, 50 84 C62 88, 78 76, 80 52 C82 28, 65 18, 50 26 Z" fill="#ef4444"/><path d="M50 26 C50 16, 56 10, 62 10" stroke="#78350f" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M52 20 C62 10, 74 16, 66 26 C60 28, 54 24, 52 20 Z" fill="#22c55e"/><ellipse cx="36" cy="42" rx="5" ry="10" fill="#fca5a5" opacity="0.6" transform="rotate(-15 36 42)"/></svg>`
-        },
-        {
-          id: 'banana',
-          name: 'موزة',
-          svg: `<svg viewBox="0 0 100 100"><path d="M22 68 C32 82, 68 80, 82 32 C84 24, 78 18, 74 24 C66 56, 38 66, 22 56 C16 54, 16 62, 22 68 Z" fill="#facc15" stroke="#eab308" stroke-width="2"/><path d="M76 22 L80 14" stroke="#78350f" stroke-width="5" stroke-linecap="round"/></svg>`
-        },
-        {
-          id: 'pineapple',
-          name: 'أناناس',
-          svg: `<svg viewBox="0 0 100 100"><path d="M50 10 L42 32 L58 32 Z" fill="#16a34a"/><path d="M32 16 L44 34 L50 26 Z" fill="#22c55e"/><path d="M68 16 L56 34 L50 26 Z" fill="#22c55e"/><ellipse cx="50" cy="60" rx="22" ry="28" fill="#f59e0b"/><path d="M34 48 L66 72 M34 72 L66 48" stroke="#b45309" stroke-width="2.5" opacity="0.5"/></svg>`
-        },
-        {
-          id: 'grapes',
-          name: 'عنب',
-          svg: `<svg viewBox="0 0 100 100"><path d="M50 12 L50 28" stroke="#78350f" stroke-width="5" stroke-linecap="round"/><path d="M50 22 C64 14, 70 24, 58 28 Z" fill="#22c55e"/><circle cx="38" cy="40" r="11" fill="#8b5cf6"/><circle cx="62" cy="40" r="11" fill="#7c3aed"/><circle cx="50" cy="46" r="11" fill="#a78bfa"/><circle cx="40" cy="58" r="11" fill="#7c3aed"/><circle cx="60" cy="58" r="11" fill="#8b5cf6"/><circle cx="50" cy="74" r="11" fill="#6d28d9"/></svg>`
-        },
-        {
-          id: 'strawberry',
-          name: 'فراولة',
-          svg: `<svg viewBox="0 0 100 100"><path d="M26 36 C24 62, 42 86, 50 88 C58 86, 76 62, 74 36 C70 26, 30 26, 26 36 Z" fill="#f43f5e"/><path d="M30 32 L42 20 L50 30 L58 20 L70 32 L50 38 Z" fill="#22c55e"/><circle cx="40" cy="50" r="2.5" fill="#fde047"/><circle cx="58" cy="50" r="2.5" fill="#fde047"/><circle cx="48" cy="62" r="2.5" fill="#fde047"/><circle cx="42" cy="72" r="2.5" fill="#fde047"/><circle cx="56" cy="70" r="2.5" fill="#fde047"/></svg>`
-        },
-        {
-          id: 'watermelon',
-          name: 'بطيخ',
-          svg: `<svg viewBox="0 0 100 100"><path d="M14 42 A36 36 0 0 0 86 42 Z" fill="#16a34a"/><path d="M20 42 A30 30 0 0 0 80 42 Z" fill="#ef4444"/><circle cx="38" cy="52" r="2.8" fill="#1e293b"/><circle cx="50" cy="58" r="2.8" fill="#1e293b"/><circle cx="62" cy="52" r="2.8" fill="#1e293b"/></svg>`
-        }
+        { id: 'apple', name: 'تفاحة', svg: `<svg viewBox="0 0 100 100"><path d="M50 26 C35 18, 18 28, 20 52 C22 76, 38 88, 50 84 C62 88, 78 76, 80 52 C82 28, 65 18, 50 26 Z" fill="#ef4444"/><path d="M50 26 C50 16, 56 10, 62 10" stroke="#78350f" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M52 20 C62 10, 74 16, 66 26 C60 28, 54 24, 52 20 Z" fill="#22c55e"/><ellipse cx="36" cy="42" rx="5" ry="10" fill="#fca5a5" opacity="0.65" transform="rotate(-15 36 42)"/></svg>` },
+        { id: 'banana', name: 'موزة', svg: `<svg viewBox="0 0 100 100"><path d="M22 68 C32 82, 68 80, 82 32 C84 24, 78 18, 74 24 C66 56, 38 66, 22 56 C16 54, 16 62, 22 68 Z" fill="#facc15" stroke="#eab308" stroke-width="2"/><path d="M76 22 L80 14" stroke="#78350f" stroke-width="5" stroke-linecap="round"/></svg>` },
+        { id: 'pineapple', name: 'أناناس', svg: `<svg viewBox="0 0 100 100"><path d="M50 10 L42 32 L58 32 Z" fill="#16a34a"/><path d="M32 16 L44 34 L50 26 Z" fill="#22c55e"/><path d="M68 16 L56 34 L50 26 Z" fill="#22c55e"/><ellipse cx="50" cy="60" rx="22" ry="28" fill="#f59e0b"/><path d="M34 48 L66 72 M34 72 L66 48" stroke="#b45309" stroke-width="2.5" opacity="0.5"/></svg>` },
+        { id: 'grapes', name: 'عنب', svg: `<svg viewBox="0 0 100 100"><path d="M50 12 L50 28" stroke="#78350f" stroke-width="5" stroke-linecap="round"/><path d="M50 22 C64 14, 70 24, 58 28 Z" fill="#22c55e"/><circle cx="38" cy="40" r="11" fill="#8b5cf6"/><circle cx="62" cy="40" r="11" fill="#7c3aed"/><circle cx="50" cy="46" r="11" fill="#a78bfa"/><circle cx="40" cy="58" r="11" fill="#7c3aed"/><circle cx="60" cy="58" r="11" fill="#8b5cf6"/><circle cx="50" cy="74" r="11" fill="#6d28d9"/></svg>` },
+        { id: 'strawberry', name: 'فراولة', svg: `<svg viewBox="0 0 100 100"><path d="M26 36 C24 62, 42 86, 50 88 C58 86, 76 62, 74 36 C70 26, 30 26, 26 36 Z" fill="#f43f5e"/><path d="M30 32 L42 20 L50 30 L58 20 L70 32 L50 38 Z" fill="#22c55e"/><circle cx="40" cy="50" r="2.5" fill="#fde047"/><circle cx="58" cy="50" r="2.5" fill="#fde047"/><circle cx="48" cy="62" r="2.5" fill="#fde047"/><circle cx="42" cy="72" r="2.5" fill="#fde047"/><circle cx="56" cy="70" r="2.5" fill="#fde047"/></svg>` },
+        { id: 'watermelon', name: 'بطيخ', svg: `<svg viewBox="0 0 100 100"><path d="M14 42 A36 36 0 0 0 86 42 Z" fill="#16a34a"/><path d="M20 42 A30 30 0 0 0 80 42 Z" fill="#ef4444"/><circle cx="38" cy="52" r="2.8" fill="#1e293b"/><circle cx="50" cy="58" r="2.8" fill="#1e293b"/><circle cx="62" cy="52" r="2.8" fill="#1e293b"/></svg>` }
       ],
       shapes: [
-        {
-          id: 'star',
-          name: 'نجمة',
-          svg: `<svg viewBox="0 0 100 100"><polygon points="50,10 61,37 90,38 67,56 75,85 50,68 25,85 33,56 10,38 39,37" fill="#facc15" stroke="#eab308" stroke-width="3" stroke-linejoin="round"/></svg>`
-        },
-        {
-          id: 'heart',
-          name: 'قلب',
-          svg: `<svg viewBox="0 0 100 100"><path d="M50 84 C20 64, 12 44, 16 30 C20 18, 36 16, 50 30 C64 16, 80 18, 84 30 C88 44, 80 64, 50 84 Z" fill="#f43f5e"/></svg>`
-        },
-        {
-          id: 'triangle',
-          name: 'مثلث',
-          svg: `<svg viewBox="0 0 100 100"><polygon points="50,14 88,82 12,82" fill="#3b82f6" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/></svg>`
-        },
-        {
-          id: 'crescent',
-          name: 'هلال',
-          svg: `<svg viewBox="0 0 100 100"><path d="M62 16 A34 34 0 1 0 84 68 A26 26 0 1 1 62 16 Z" fill="#a855f7"/></svg>`
-        },
-        {
-          id: 'square',
-          name: 'مربع',
-          svg: `<svg viewBox="0 0 100 100"><rect x="18" y="18" width="64" height="64" rx="10" fill="#10b981"/></svg>`
-        },
-        {
-          id: 'hexagon',
-          name: 'سداسي',
-          svg: `<svg viewBox="0 0 100 100"><polygon points="50,12 84,31 84,69 50,88 16,69 16,31" fill="#f97316"/></svg>`
-        }
+        { id: 'star', name: 'نجمة', svg: `<svg viewBox="0 0 100 100"><polygon points="50,10 61,37 90,38 67,56 75,85 50,68 25,85 33,56 10,38 39,37" fill="#facc15" stroke="#eab308" stroke-width="3" stroke-linejoin="round"/></svg>` },
+        { id: 'heart', name: 'قلب', svg: `<svg viewBox="0 0 100 100"><path d="M50 84 C20 64, 12 44, 16 30 C20 18, 36 16, 50 30 C64 16, 80 18, 84 30 C88 44, 80 64, 50 84 Z" fill="#f43f5e"/></svg>` },
+        { id: 'triangle', name: 'مثلث', svg: `<svg viewBox="0 0 100 100"><polygon points="50,14 88,82 12,82" fill="#3b82f6" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/></svg>` },
+        { id: 'crescent', name: 'هلال', svg: `<svg viewBox="0 0 100 100"><path d="M62 16 A34 34 0 1 0 84 68 A26 26 0 1 1 62 16 Z" fill="#a855f7"/></svg>` },
+        { id: 'square', name: 'مربع', svg: `<svg viewBox="0 0 100 100"><rect x="18" y="18" width="64" height="64" rx="10" fill="#10b981"/></svg>` },
+        { id: 'hexagon', name: 'سداسي', svg: `<svg viewBox="0 0 100 100"><polygon points="50,12 84,31 84,69 50,88 16,69 16,31" fill="#f97316"/></svg>` }
       ],
       school: [
-        {
-          id: 'pencil',
-          name: 'قلم رصاص',
-          svg: `<svg viewBox="0 0 100 100"><g transform="rotate(-45 50 50)"><rect x="40" y="20" width="20" height="52" fill="#facc15"/><rect x="40" y="12" width="20" height="10" rx="3" fill="#f472b6"/><polygon points="40,72 60,72 50,90" fill="#fed7aa"/><polygon points="46,83 54,83 50,90" fill="#1e293b"/></g></svg>`
-        },
-        {
-          id: 'book',
-          name: 'كتاب',
-          svg: `<svg viewBox="0 0 100 100"><rect x="22" y="16" width="56" height="68" rx="8" fill="#3b82f6"/><rect x="22" y="16" width="12" height="68" rx="4" fill="#1d4ed8"/><rect x="42" y="28" width="26" height="14" rx="3" fill="#ffffff"/></svg>`
-        },
-        {
-          id: 'backpack',
-          name: 'حقيبة',
-          svg: `<svg viewBox="0 0 100 100"><path d="M38 22 C38 12, 62 12, 62 22" stroke="#1e293b" stroke-width="6" fill="none"/><rect x="22" y="24" width="56" height="62" rx="16" fill="#ef4444"/><rect x="30" y="48" width="40" height="28" rx="8" fill="#fca5a5"/></svg>`
-        },
-        {
-          id: 'scissors',
-          name: 'مقص',
-          svg: `<svg viewBox="0 0 100 100"><path d="M36 62 L76 20 L66 16 L32 54 Z" fill="#94a3b8"/><path d="M64 62 L24 20 L34 16 L68 54 Z" fill="#cbd5e1"/><circle cx="32" cy="74" r="12" fill="none" stroke="#0ea5e9" stroke-width="7"/><circle cx="68" cy="74" r="12" fill="none" stroke="#0ea5e9" stroke-width="7"/></svg>`
-        },
-        {
-          id: 'ruler',
-          name: 'مسطرة',
-          svg: `<svg viewBox="0 0 100 100"><g transform="rotate(-35 50 50)"><rect x="14" y="36" width="72" height="28" rx="4" fill="#f59e0b"/><path d="M26 36 V46 M38 36 V44 M50 36 V48 M62 36 V44 M74 36 V46" stroke="#78350f" stroke-width="3"/></g></svg>`
-        },
-        {
-          id: 'clock',
-          name: 'ساعة',
-          svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#0ea5e9"/><circle cx="50" cy="50" r="28" fill="#ffffff"/><path d="M50 50 V32 M50 50 L64 56" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/></svg>`
-        }
+        { id: 'pencil', name: 'قلم رصاص', svg: `<svg viewBox="0 0 100 100"><g transform="rotate(-45 50 50)"><rect x="40" y="20" width="20" height="52" fill="#facc15"/><rect x="40" y="12" width="20" height="10" rx="3" fill="#f472b6"/><polygon points="40,72 60,72 50,90" fill="#fed7aa"/><polygon points="46,83 54,83 50,90" fill="#1e293b"/></g></svg>` },
+        { id: 'book', name: 'كتاب', svg: `<svg viewBox="0 0 100 100"><rect x="22" y="16" width="56" height="68" rx="8" fill="#3b82f6"/><rect x="22" y="16" width="12" height="68" rx="4" fill="#1d4ed8"/><rect x="42" y="28" width="26" height="14" rx="3" fill="#ffffff"/></svg>` },
+        { id: 'backpack', name: 'حقيبة', svg: `<svg viewBox="0 0 100 100"><path d="M38 22 C38 12, 62 12, 62 22" stroke="#1e293b" stroke-width="6" fill="none"/><rect x="22" y="24" width="56" height="62" rx="16" fill="#ef4444"/><rect x="30" y="48" width="40" height="28" rx="8" fill="#fca5a5"/></svg>` },
+        { id: 'scissors', name: 'مقص', svg: `<svg viewBox="0 0 100 100"><path d="M36 62 L76 20 L66 16 L32 54 Z" fill="#94a3b8"/><path d="M64 62 L24 20 L34 16 L68 54 Z" fill="#cbd5e1"/><circle cx="32" cy="74" r="12" fill="none" stroke="#0ea5e9" stroke-width="7"/><circle cx="68" cy="74" r="12" fill="none" stroke="#0ea5e9" stroke-width="7"/></svg>` },
+        { id: 'ruler', name: 'مسطرة', svg: `<svg viewBox="0 0 100 100"><g transform="rotate(-35 50 50)"><rect x="14" y="36" width="72" height="28" rx="4" fill="#f59e0b"/><path d="M26 36 V46 M38 36 V44 M50 36 V48 M62 36 V44 M74 36 V46" stroke="#78350f" stroke-width="3"/></g></svg>` },
+        { id: 'clock', name: 'ساعة', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#0ea5e9"/><circle cx="50" cy="50" r="28" fill="#ffffff"/><path d="M50 50 V32 M50 50 L64 56" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/></svg>` }
       ],
       animals: [
-        {
-          id: 'cat',
-          name: 'قطة',
-          svg: `<svg viewBox="0 0 100 100"><polygon points="24,44 24,18 44,32" fill="#f97316"/><polygon points="76,44 76,18 56,32" fill="#f97316"/><circle cx="50" cy="56" r="28" fill="#fb923c"/><circle cx="40" cy="52" r="4" fill="#1e293b"/><circle cx="60" cy="52" r="4" fill="#1e293b"/><polygon points="46,60 54,60 50,65" fill="#f43f5e"/></svg>`
-        },
-        {
-          id: 'fish',
-          name: 'سمكة',
-          svg: `<svg viewBox="0 0 100 100"><polygon points="74,50 92,32 92,68" fill="#f59e0b"/><ellipse cx="46" cy="50" rx="32" ry="22" fill="#0ea5e9"/><circle cx="28" cy="44" r="4" fill="#ffffff"/><circle cx="27" cy="44" r="2" fill="#1e293b"/></svg>`
-        },
-        {
-          id: 'butterfly',
-          name: 'فراشة',
-          svg: `<svg viewBox="0 0 100 100"><ellipse cx="32" cy="38" rx="18" ry="20" fill="#ec4899"/><ellipse cx="68" cy="38" rx="18" ry="20" fill="#ec4899"/><ellipse cx="34" cy="64" rx="14" ry="16" fill="#f472b6"/><ellipse cx="66" cy="64" rx="14" ry="16" fill="#f472b6"/><rect x="46" y="24" width="8" height="54" rx="4" fill="#1e293b"/></svg>`
-        },
-        {
-          id: 'rabbit',
-          name: 'أرنب',
-          svg: `<svg viewBox="0 0 100 100"><ellipse cx="38" cy="26" rx="8" ry="20" fill="#e2e8f0"/><ellipse cx="62" cy="26" rx="8" ry="20" fill="#e2e8f0"/><circle cx="50" cy="60" r="24" fill="#f1f5f9"/><circle cx="42" cy="56" r="3.5" fill="#1e293b"/><circle cx="58" cy="56" r="3.5" fill="#1e293b"/><circle cx="50" cy="63" r="3.5" fill="#f43f5e"/></svg>`
-        },
-        {
-          id: 'turtle',
-          name: 'سلحفاة',
-          svg: `<svg viewBox="0 0 100 100"><circle cx="80" cy="54" r="10" fill="#22c55e"/><rect x="26" y="64" width="10" height="14" rx="4" fill="#22c55e"/><rect x="54" y="64" width="10" height="14" rx="4" fill="#22c55e"/><path d="M18 64 C18 32, 72 32, 72 64 Z" fill="#15803d"/><circle cx="83" cy="52" r="2" fill="#1e293b"/></svg>`
-        },
-        {
-          id: 'bird',
-          name: 'طائر',
-          svg: `<svg viewBox="0 0 100 100"><polygon points="74,42 90,48 74,54" fill="#f59e0b"/><circle cx="48" cy="52" r="26" fill="#38bdf8"/><path d="M16 56 L34 48 L30 66 Z" fill="#0284c7"/><circle cx="62" cy="44" r="4" fill="#1e293b"/></svg>`
-        }
+        { id: 'cat', name: 'قطة', svg: `<svg viewBox="0 0 100 100"><polygon points="24,44 24,18 44,32" fill="#f97316"/><polygon points="76,44 76,18 56,32" fill="#f97316"/><circle cx="50" cy="56" r="28" fill="#fb923c"/><circle cx="40" cy="52" r="4" fill="#1e293b"/><circle cx="60" cy="52" r="4" fill="#1e293b"/><polygon points="46,60 54,60 50,65" fill="#f43f5e"/></svg>` },
+        { id: 'fish', name: 'سمكة', svg: `<svg viewBox="0 0 100 100"><polygon points="74,50 92,32 92,68" fill="#f59e0b"/><ellipse cx="46" cy="50" rx="32" ry="22" fill="#0ea5e9"/><circle cx="28" cy="44" r="4" fill="#ffffff"/><circle cx="27" cy="44" r="2" fill="#1e293b"/></svg>` },
+        { id: 'butterfly', name: 'فراشة', svg: `<svg viewBox="0 0 100 100"><ellipse cx="32" cy="38" rx="18" ry="20" fill="#ec4899"/><ellipse cx="68" cy="38" rx="18" ry="20" fill="#ec4899"/><ellipse cx="34" cy="64" rx="14" ry="16" fill="#f472b6"/><ellipse cx="66" cy="64" rx="14" ry="16" fill="#f472b6"/><rect x="46" y="24" width="8" height="54" rx="4" fill="#1e293b"/></svg>` },
+        { id: 'rabbit', name: 'أرنب', svg: `<svg viewBox="0 0 100 100"><ellipse cx="38" cy="26" rx="8" ry="20" fill="#e2e8f0"/><ellipse cx="62" cy="26" rx="8" ry="20" fill="#e2e8f0"/><circle cx="50" cy="60" r="24" fill="#f1f5f9"/><circle cx="42" cy="56" r="3.5" fill="#1e293b"/><circle cx="58" cy="56" r="3.5" fill="#1e293b"/><circle cx="50" cy="63" r="3.5" fill="#f43f5e"/></svg>` },
+        { id: 'turtle', name: 'سلحفاة', svg: `<svg viewBox="0 0 100 100"><circle cx="80" cy="54" r="10" fill="#22c55e"/><rect x="26" y="64" width="10" height="14" rx="4" fill="#22c55e"/><rect x="54" y="64" width="10" height="14" rx="4" fill="#22c55e"/><path d="M18 64 C18 32, 72 32, 72 64 Z" fill="#15803d"/><circle cx="83" cy="52" r="2" fill="#1e293b"/></svg>` },
+        { id: 'bird', name: 'طائر', svg: `<svg viewBox="0 0 100 100"><polygon points="74,42 90,48 74,54" fill="#f59e0b"/><circle cx="48" cy="52" r="26" fill="#38bdf8"/><path d="M16 56 L34 48 L30 66 Z" fill="#0284c7"/><circle cx="62" cy="44" r="4" fill="#1e293b"/></svg>` }
       ]
     };
 
-    // Audio Synthesizer (Web Audio API - zero external dependencies)
+    // Audio Synthesizer
     let audioCtx = null;
     let soundEnabled = true;
 
-    function playTone(freq, duration, type = 'sine', delay = 0, vol = 0.14) {
+    function playTone(freq, dur, type = 'sine', delay = 0, vol = 0.14) {
       if (!soundEnabled) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -710,45 +656,91 @@
         osc.type = type;
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
         gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(audioCtx.currentTime + delay);
-        osc.stop(audioCtx.currentTime + delay + duration);
+        osc.stop(audioCtx.currentTime + delay + dur);
       } catch (e) {}
     }
 
-    function playSuccessSound() {
-      playTone(523.25, 0.14, 'triangle', 0);
-      playTone(659.25, 0.14, 'triangle', 0.08);
-      playTone(783.99, 0.24, 'triangle', 0.16);
+    function playSuccess(streak) {
+      const boost = Math.min(streak * 30, 180);
+      playTone(523.25 + boost, 0.12, 'triangle', 0);
+      playTone(659.25 + boost, 0.12, 'triangle', 0.07);
+      playTone(783.99 + boost, 0.22, 'triangle', 0.14);
     }
 
-    function playWrongSound() {
-      playTone(220, 0.15, 'sawtooth', 0, 0.08);
-      playTone(170, 0.2, 'sawtooth', 0.1, 0.08);
+    function playWrong() {
+      playTone(210, 0.14, 'sawtooth', 0, 0.07);
+      playTone(165, 0.2, 'sawtooth', 0.09, 0.07);
     }
 
-    function playVictorySound() {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.25, 'triangle', i * 0.1, 0.15));
+    function playVictory() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.26, 'triangle', i * 0.1, 0.16));
+    }
+
+    // Confetti Engine
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnim = null;
+
+    function launchConfetti() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#0ea5e9', '#facc15'];
+      confettiPieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 200,
+        w: 8 + Math.random() * 7,
+        h: 5 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 10,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      renderConfetti();
+    }
+
+    function renderConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      for (const p of confettiPieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y < canvas.height + 30) alive = true;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      if (alive) confettiAnim = requestAnimationFrame(renderConfetti);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
 
     // State
     let currentTheme = 'fruits';
     let score = 0;
+    let streak = 0;
     let matchedCount = 0;
     let attempts = 0;
     let totalItems = 6;
+    let selectedCard = null;
     let activeDrag = null;
 
     const itemsGrid = document.getElementById('itemsGrid');
     const shadowsGrid = document.getElementById('shadowsGrid');
     const scoreVal = document.getElementById('scoreVal');
     const matchVal = document.getElementById('matchVal');
+    const comboPill = document.getElementById('comboPill');
+    const comboVal = document.getElementById('comboVal');
     const victoryModal = document.getElementById('victoryModal');
-    const finalScore = document.getElementById('finalScore');
-    const finalAccuracy = document.getElementById('finalAccuracy');
-    const soundToggle = document.getElementById('soundToggle');
 
     function shuffle(arr) {
       const copy = [...arr];
@@ -759,20 +751,39 @@
       return copy;
     }
 
-    function spawnSparkles(x, y) {
-      const icons = ['⭐', '✨', '🌟', '💚'];
+    function spawnEffects(x, y, pts) {
+      const f = document.createElement('div');
+      f.className = 'float-score';
+      f.textContent = `+${pts} ⭐`;
+      f.style.left = `${x}px`;
+      f.style.top = `${y}px`;
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 900);
+
+      const icons = ['⭐', '✨', '🌟', '💫'];
       for (let i = 0; i < 8; i++) {
-        const el = document.createElement('div');
-        el.className = 'sparkle';
-        el.textContent = icons[i % icons.length];
+        const s = document.createElement('div');
+        s.className = 'sparkle';
+        s.textContent = icons[i % icons.length];
         const angle = (Math.PI * 2 * i) / 8;
-        const dist = 45 + Math.random() * 40;
-        el.style.left = `${x}px`;
-        el.style.top = `${y}px`;
-        el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-        el.style.setProperty('--dy', `${Math.sin(angle) * dist - 20}px`);
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 800);
+        const dist = 42 + Math.random() * 38;
+        s.style.left = `${x}px`;
+        s.style.top = `${y}px`;
+        s.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        s.style.setProperty('--dy', `${Math.sin(angle) * dist - 18}px`);
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 800);
+      }
+    }
+
+    function updateHUD() {
+      scoreVal.textContent = score;
+      matchVal.textContent = `${matchedCount}/${totalItems}`;
+      if (streak >= 2) {
+        comboVal.textContent = streak;
+        comboPill.classList.add('show');
+      } else {
+        comboPill.classList.remove('show');
       }
     }
 
@@ -780,23 +791,24 @@
       const items = THEMES[currentTheme];
       totalItems = items.length;
       score = 0;
+      streak = 0;
       matchedCount = 0;
       attempts = 0;
-      updateHUD();
+      selectedCard = null;
       victoryModal.classList.remove('show');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      updateHUD();
 
       itemsGrid.innerHTML = '';
       shadowsGrid.innerHTML = '';
 
-      const shuffledItems = shuffle(items);
-      const shuffledShadows = shuffle(items);
-
-      shuffledItems.forEach((item) => {
+      shuffle(items).forEach((item, idx) => {
         const slot = document.createElement('div');
         slot.className = 'item-slot';
 
         const card = document.createElement('div');
         card.className = 'item-card';
+        card.style.animationDelay = `${idx * 0.05}s`;
         card.dataset.id = item.id;
         card.innerHTML = `${item.svg}<span class="item-label">${item.name}</span>`;
         card.addEventListener('pointerdown', onPointerDown);
@@ -805,18 +817,15 @@
         itemsGrid.appendChild(slot);
       });
 
-      shuffledShadows.forEach((item) => {
+      shuffle(items).forEach((item, idx) => {
         const zone = document.createElement('div');
         zone.className = 'shadow-zone';
+        zone.style.animationDelay = `${idx * 0.05}s`;
         zone.dataset.id = item.id;
         zone.innerHTML = item.svg;
+        zone.addEventListener('click', () => onShadowTap(zone));
         shadowsGrid.appendChild(zone);
       });
-    }
-
-    function updateHUD() {
-      scoreVal.textContent = score;
-      matchVal.textContent = `${matchedCount} / ${totalItems}`;
     }
 
     function onPointerDown(e) {
@@ -824,117 +833,135 @@
       if (card.classList.contains('matched-hidden')) return;
       e.preventDefault();
 
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let moved = false;
+
       const rect = card.getBoundingClientRect();
-      const ghost = card.cloneNode(true);
-      ghost.classList.add('drag-ghost');
-      ghost.style.width = `${rect.width}px`;
-      ghost.style.height = `${rect.height}px`;
-      ghost.style.left = `${e.clientX}px`;
-      ghost.style.top = `${e.clientY}px`;
-      document.body.appendChild(ghost);
+      let ghost = null;
 
-      card.classList.add('dragging-source');
+      function startGhost(x, y) {
+        ghost = card.cloneNode(true);
+        ghost.classList.add('drag-ghost');
+        ghost.style.width = `${rect.width}px`;
+        ghost.style.height = `${rect.height}px`;
+        ghost.style.left = `${x}px`;
+        ghost.style.top = `${y}px`;
+        document.body.appendChild(ghost);
+        card.classList.add('dragging-source');
+      }
 
-      activeDrag = {
-        id: card.dataset.id,
-        sourceCard: card,
-        ghost
-      };
+      function onMove(ev) {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        if (!moved && Math.hypot(dx, dy) > 6) {
+          moved = true;
+          startGhost(ev.clientX, ev.clientY);
+        }
+        if (moved && ghost) {
+          ghost.style.left = `${ev.clientX}px`;
+          ghost.style.top = `${ev.clientY}px`;
+          document.querySelectorAll('.shadow-zone.hovered').forEach((z) => z.classList.remove('hovered'));
+          const hovered = getHoveredShadowZone(ev.clientX, ev.clientY);
+          if (hovered) hovered.classList.add('hovered');
+        }
+      }
 
-      window.addEventListener('pointermove', onPointerMove);
-      window.addEventListener('pointerup', onPointerUp);
-      window.addEventListener('pointercancel', onPointerCancel);
+      function cleanup() {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', cleanup);
+        document.querySelectorAll('.shadow-zone.hovered').forEach((z) => z.classList.remove('hovered'));
+        if (ghost) ghost.remove();
+        card.classList.remove('dragging-source');
+      }
+
+      function onUp(ev) {
+        cleanup();
+        if (!moved) {
+          // Tap-to-select mode!
+          if (selectedCard === card) {
+            card.classList.remove('selected');
+            selectedCard = null;
+          } else {
+            if (selectedCard) selectedCard.classList.remove('selected');
+            selectedCard = card;
+            card.classList.add('selected');
+          }
+          return;
+        }
+        const targetZone = getHoveredShadowZone(ev.clientX, ev.clientY);
+        if (targetZone) attemptMatch(card, targetZone);
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', cleanup);
+    }
+
+    function onShadowTap(zone) {
+      if (zone.classList.contains('matched') || !selectedCard) return;
+      const card = selectedCard;
+      card.classList.remove('selected');
+      selectedCard = null;
+      attemptMatch(card, zone);
     }
 
     function getHoveredShadowZone(x, y) {
       const zones = document.querySelectorAll('.shadow-zone:not(.matched)');
       for (const zone of zones) {
         const r = zone.getBoundingClientRect();
-        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
-          return zone;
-        }
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return zone;
       }
       return null;
     }
 
-    function onPointerMove(e) {
-      if (!activeDrag) return;
-      activeDrag.ghost.style.left = `${e.clientX}px`;
-      activeDrag.ghost.style.top = `${e.clientY}px`;
-
-      document.querySelectorAll('.shadow-zone.hovered').forEach((z) => z.classList.remove('hovered'));
-      const hovered = getHoveredShadowZone(e.clientX, e.clientY);
-      if (hovered) hovered.classList.add('hovered');
-    }
-
-    function cleanupDrag() {
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerCancel);
-      document.querySelectorAll('.shadow-zone.hovered').forEach((z) => z.classList.remove('hovered'));
-      if (activeDrag) {
-        activeDrag.ghost.remove();
-        activeDrag.sourceCard.classList.remove('dragging-source');
-        activeDrag = null;
-      }
-    }
-
-    function onPointerCancel() {
-      cleanupDrag();
-    }
-
-    function onPointerUp(e) {
-      if (!activeDrag) return;
-      const { id, sourceCard } = activeDrag;
-      const targetZone = getHoveredShadowZone(e.clientX, e.clientY);
-
-      cleanupDrag();
-
-      if (!targetZone) return;
-
+    function attemptMatch(sourceCard, targetZone) {
       attempts++;
-      if (targetZone.dataset.id === id) {
-        // Correct match!
+      if (targetZone.dataset.id === sourceCard.dataset.id) {
+        streak++;
+        const pts = 10 + (streak >= 2 ? (streak - 1) * 5 : 0);
+        score += pts;
+        matchedCount++;
+
         targetZone.classList.add('matched');
         const badge = document.createElement('div');
         badge.className = 'check-badge';
         badge.textContent = '✓';
         targetZone.appendChild(badge);
-
         sourceCard.classList.add('matched-hidden');
-        matchedCount++;
-        score += 10;
-        updateHUD();
-        playSuccessSound();
 
+        updateHUD();
+        playSuccess(streak);
         const zr = targetZone.getBoundingClientRect();
-        spawnSparkles(zr.left + zr.width / 2, zr.top + zr.height / 2);
+        spawnEffects(zr.left + zr.width / 2, zr.top + zr.height / 2, pts);
 
         if (matchedCount === totalItems) {
           setTimeout(() => {
-            playVictorySound();
+            playVictory();
+            launchConfetti();
             const accuracy = Math.round((totalItems / Math.max(attempts, totalItems)) * 100);
-            finalScore.textContent = score;
-            finalAccuracy.textContent = `${accuracy}%`;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalAccuracy').textContent = `${accuracy}%`;
             victoryModal.classList.add('show');
-          }, 450);
+          }, 420);
         }
       } else {
-        // Wrong match -> shake source card & target zone
-        playWrongSound();
+        streak = 0;
+        updateHUD();
+        playWrong();
         sourceCard.classList.remove('shake');
         targetZone.classList.remove('shake');
-        void sourceCard.offsetWidth; // trigger reflow
+        void sourceCard.offsetWidth;
         sourceCard.classList.add('shake');
         targetZone.classList.add('shake');
         setTimeout(() => {
           sourceCard.classList.remove('shake');
           targetZone.classList.remove('shake');
-        }, 450);
+        }, 430);
       }
     }
 
-    // Controls
     document.getElementById('themeBar').addEventListener('click', (e) => {
       const btn = e.target.closest('.theme-btn');
       if (!btn) return;
@@ -946,10 +973,9 @@
 
     document.getElementById('resetBtn').addEventListener('click', initGame);
     document.getElementById('playAgainBtn').addEventListener('click', initGame);
-
-    soundToggle.addEventListener('click', () => {
+    document.getElementById('soundToggle').addEventListener('click', (e) => {
       soundEnabled = !soundEnabled;
-      soundToggle.textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
+      e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
     });
 
     initGame();
