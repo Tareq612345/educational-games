@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ألعاب تعليمية تفاعلية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0f7ff;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --accent: #0ea5e9;
+      --green: #10b981;
+      --orange: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #e0f2fe 0%, #f0f7ff 45%, #fef3c7 100%);
+      min-height: 100vh;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .container {
+      max-width: 900px;
+      width: 100%;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+    p.subtitle {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin-bottom: 36px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 24px;
+    }
+    .game-card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .game-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 22px 45px rgba(79, 70, 229, 0.14);
+    }
+    .icon-box {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+    }
+    .icon-shadow { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); }
+    .icon-basket { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+    .game-card h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .game-card p {
+      font-size: 0.98rem;
+      color: var(--muted);
+      line-height: 1.65;
+      flex: 1;
+    }
+    .play-btn {
+      width: 100%;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+    }
+    .game-card.basket .play-btn {
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="badge">منصة الألعاب التعليمية التفاعلية</span>
+    <h1>اختر اللعبة وابدأ التحدي!</h1>
+    <p class="subtitle">ألعاب تفاعلية مصممة للكمبيوتر والموبايل باللمس والماوس</p>
+
+    <div class="grid">
+      <a class="game-card shadow" href="./shadow-match/">
+        <div class="icon-box icon-shadow">🧩</div>
+        <h2>لعبة الشكل وظله</h2>
+        <p>اسحب كل عنصر ملون وضعه فوق الظل الأسود المطابق له بدقة لتحصل على النقاط والنجوم!</p>
+        <div class="play-btn">العب الآن</div>
+      </a>
+
+      <a class="game-card basket" href="./smart-basket/">
+        <div class="icon-box icon-basket">🧺</div>
+        <h2>السلة الذكية (فرز العناصر)</h2>
+        <p>صنّف البطاقات بسرعة في السلة الصحيحة (أكل صحي / غير صحي، كائنات حية / جماد، حروف شمسية / قمرية).</p>
+        <div class="play-btn">العب الآن</div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
