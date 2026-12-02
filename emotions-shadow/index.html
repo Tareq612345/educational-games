@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>الشكل وظله - المشاعر والإيموشنات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #ec4899;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #831843 0%, #3b0764 48%, #0f172a 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    header {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .home-link {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      text-decoration: none;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+
+    .brand h1 { font-size: clamp(0.95rem, 2.5vw, 1.22rem); font-weight: 900; line-height: 1.15; }
+    .brand p { font-size: 0.75rem; color: #fbcfe8; display: none; }
+    @media (min-width: 640px) { .brand p { display: block; } }
+
+    .hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-weight: 800;
+      font-size: clamp(0.78rem, 2vw, 0.9rem);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill.score {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .pill.combo {
+      background: rgba(236, 72, 153, 0.3);
+      border-color: rgba(244, 114, 182, 0.55);
+      color: #fbcfe8;
+      display: none;
+      animation: popIn 0.25s ease;
+    }
+    .pill.combo.show { display: flex; }
+
+    .btn-icon {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-radius: 12px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    main {
+      flex: 1;
+      min-height: 0;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 14px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 26px;
+      padding: 12px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .panel-title {
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(0.85rem, 2vw, 1.02rem);
+      margin-bottom: 10px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      flex-shrink: 0;
+    }
+
+    .items-panel .panel-title {
+      background: linear-gradient(135deg, #fce7f3, #f3e8ff);
+      color: #831843;
+    }
+
+    .shadows-panel .panel-title {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .cards-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 820px) and (min-height: 540px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .item-slot {
+      border-radius: 20px;
+      background: #f1f5f9;
+      border: 2px dashed #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .item-card {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #ffffff 0%, #fdf2f8 100%);
+      border-radius: 20px;
+      border: 2px solid #fbcfe8;
+      box-shadow: 0 6px 0 #f472b6, 0 10px 20px rgba(15, 23, 42, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, opacity 0.2s ease;
+      animation: cardEnter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: scale(0.7) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .item-card:hover { transform: translateY(-4px); }
+    .item-card.selected {
+      border-color: #ec4899;
+      box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.35), 0 8px 0 #ec4899;
+      transform: translateY(-4px) scale(1.03);
+    }
+    .item-card.dragging-source { opacity: 0.2; transform: scale(0.9); box-shadow: none; }
+    .item-card.matched-hidden { opacity: 0; pointer-events: none; transform: scale(0.5); }
+
+    .item-card svg {
+      width: 66%;
+      height: 66%;
+      max-height: 94px;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.12));
+    }
+
+    .item-label {
+      font-size: clamp(0.74rem, 1.8vw, 0.92rem);
+      font-weight: 900;
+      color: #1e293b;
+      pointer-events: none;
+    }
+
+    .shadow-zone {
+      border-radius: 20px;
+      background: #f8fafc;
+      border: 3px dashed #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      min-height: 0;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: cardEnter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+
+    .shadow-zone.hovered {
+      border-color: #ec4899;
+      border-style: solid;
+      background: #fdf2f8;
+      transform: scale(1.05);
+      box-shadow: 0 0 0 5px rgba(236, 72, 153, 0.22);
+    }
+
+    .shadow-zone.matched {
+      border-style: solid;
+      border-color: var(--success);
+      background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+      box-shadow: 0 6px 0 #6ee7b7, 0 12px 24px rgba(16, 185, 129, 0.22);
+      animation: matchPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: default;
+    }
+
+    @keyframes matchPop {
+      0% { transform: scale(0.82); }
+      55% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .shadow-zone svg {
+      width: 68%;
+      height: 68%;
+      max-height: 96px;
+      pointer-events: none;
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+
+    .shadow-zone:not(.matched) svg {
+      filter: brightness(0) saturate(100%) opacity(0.82);
+    }
+
+    .check-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4);
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.1) rotate(-2deg);
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.35);
+      border-color: #ec4899;
+      transition: none !important;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-3deg); }
+      40% { transform: translateX(8px) rotate(3deg); }
+      60% { transform: translateX(-6px) rotate(-2deg); }
+      80% { transform: translateX(6px) rotate(2deg); }
+    }
+
+    .shake {
+      animation: shake 0.42s ease !important;
+      border-color: var(--danger) !important;
+      background: #fef2f2 !important;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.7); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .float-score {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: #10b981;
+      text-shadow: 0 2px 8px rgba(255, 255, 255, 0.9);
+      z-index: 1000;
+      animation: floatScore 0.9s ease-out forwards;
+    }
+
+    @keyframes floatScore {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+      100% { opacity: 0; transform: translate(-50%, -58px) scale(1); }
+    }
+
+    .sparkle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.35rem;
+      z-index: 1000;
+      animation: sparkleOut 0.8s ease-out forwards;
+    }
+
+    @keyframes sparkleOut {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 150;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      background: #fff;
+      color: var(--text);
+      border-radius: 32px;
+      max-width: 430px;
+      width: 100%;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45), 0 10px 0 #cbd5e1;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-trophy { font-size: 4rem; margin-bottom: 6px; }
+    .modal h2 { font-size: 1.75rem; font-weight: 900; margin-bottom: 6px; }
+    .modal p { color: #64748b; font-size: 1rem; font-weight: 700; margin-bottom: 20px; }
+
+    .modal-stats { display: flex; gap: 12px; margin-bottom: 22px; }
+    .modal-stat { flex: 1; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 18px; padding: 12px; }
+    .modal-stat strong { display: block; font-size: 1.5rem; font-weight: 900; color: #db2777; }
+    .modal-stat span { font-size: 0.82rem; color: #64748b; font-weight: 800; }
+
+    .play-again-btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 14px 24px;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #db2777, #9333ea);
+      box-shadow: 0 6px 0 #9d174d;
+      cursor: pointer;
+    }
+
+    @media (max-width: 560px) {
+      main { gap: 8px; padding: 8px; }
+      .panel { padding: 8px; border-radius: 20px; }
+      .cards-grid { gap: 7px; }
+      .item-card, .shadow-zone, .item-slot { border-radius: 14px; }
+      .item-card { box-shadow: 0 4px 0 #f472b6; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <header>
+    <div class="brand">
+      <a class="home-link" href="../" title="الصفحة الرئيسية">🏠</a>
+      <div>
+        <h1>الشكل وظله: المشاعر</h1>
+        <p>طابق كل إيموشن شعور مع ظله الصحيح بالسحب أو الضغط</p>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="pill combo" id="comboPill">🔥 ×<span id="comboVal">2</span></div>
+      <div class="pill score">⭐ <span id="scoreVal">0</span></div>
+      <div class="pill">✅ <span id="matchVal">0/6</span></div>
+      <button class="btn-icon" id="soundToggle">🔊</button>
+      <button class="btn-icon" id="resetBtn">🔄</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel items-panel">
+      <div class="panel-title">😊 إيموشنات المشاعر</div>
+      <div class="cards-grid" id="itemsGrid"></div>
+    </section>
+
+    <section class="panel shadows-panel">
+      <div class="panel-title">🌑 الظلال المطابقة</div>
+      <div class="cards-grid" id="shadowsGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="victoryModal">
+    <div class="modal">
+      <div class="modal-trophy">🎉</div>
+      <h2>رائع جداً!</h2>
+      <p>طابقت جميع إيموشنات المشاعر بظلالها بنجاح</p>
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <strong id="finalScore">0</strong>
+          <span>النقاط</span>
+        </div>
+        <div class="modal-stat">
+          <strong id="finalAccuracy">100%</strong>
+          <span>الدقة</span>
+        </div>
+      </div>
+      <button class="play-again-btn" id="playAgainBtn">العب مرة تانية 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    // Each emotion character has a UNIQUE outer silhouette so shadows are 100% distinguishable!
+    const EMOTIONS = [
+      {
+        id: 'happy',
+        name: 'فرحان',
+        svg: `<svg viewBox="0 0 100 100">
+          <!-- Raised cheering arms for distinct silhouette -->
+          <path d="M16 42 C10 26, 20 18, 28 32 L34 46" fill="#fbbf24" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+          <path d="M84 42 C90 26, 80 18, 72 32 L66 46" fill="#fbbf24" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="50" cy="54" r="28" fill="#facc15" stroke="#eab308" stroke-width="3"/>
+          <path d="M36 48 Q40 42 44 48" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M56 48 Q60 42 64 48" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M36 60 Q50 74 64 60 Z" fill="#ef4444" stroke="#1e293b" stroke-width="2.5"/>
+        </svg>`
+      },
+      {
+        id: 'sad',
+        name: 'حزين',
+        svg: `<svg viewBox="0 0 100 100">
+          <!-- Little rain cloud above head -->
+          <path d="M32 24 C26 24, 24 14, 34 14 C38 8, 52 8, 56 14 C66 12, 70 24, 62 24 Z" fill="#60a5fa"/>
+          <circle cx="50" cy="60" r="27" fill="#fde047" stroke="#eab308" stroke-width="3"/>
+          <circle cx="40" cy="54" r="3.5" fill="#1e293b"/>
+          <circle cx="60" cy="54" r="3.5" fill="#1e293b"/>
+          <path d="M38 72 Q50 62 62 72" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M36 62 C33 67, 39 67, 36 62 Z" fill="#38bdf8"/>
+        </svg>`
+      },
+      {
+        id: 'angry',
+        name: 'غاضب',
+        svg: `<svg viewBox="0 0 100 100">
+          <!-- Spiky steam/angry horns silhouette -->
+          <polygon points="24,34 16,14 38,24" fill="#ef4444"/>
+          <polygon points="76,34 84,14 62,24" fill="#ef4444"/>
+          <circle cx="50" cy="56" r="28" fill="#f87171" stroke="#dc2626" stroke-width="3"/>
+          <path d="M34 44 L45 50 M66 44 L55 50" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="40" cy="53" r="3.2" fill="#1e293b"/>
+          <circle cx="60" cy="53" r="3.2" fill="#1e293b"/>
+          <path d="M38 70 Q50 62 62 70" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'surprised',
+        name: 'مندهش',
+        svg: `<svg viewBox="0 0 100 100">
+          <!-- Exclamation marks on sides for unique silhouette -->
+          <rect x="10" y="24" width="7" height="22" rx="3.5" fill="#a855f7"/>
+          <circle cx="13.5" cy="54" r="4" fill="#a855f7"/>
+          <rect x="83" y="24" width="7" height="22" rx="3.5" fill="#a855f7"/>
+          <circle cx="86.5" cy="54" r="4" fill="#a855f7"/>
+          <circle cx="50" cy="54" r="27" fill="#facc15" stroke="#eab308" stroke-width="3"/>
+          <circle cx="40" cy="46" r="4.5" fill="#1e293b"/>
+          <circle cx="60" cy="46" r="4.5" fill="#1e293b"/>
+          <ellipse cx="50" cy="65" rx="7" ry="10" fill="#7f1d1d"/>
+        </svg>`
+      },
+      {
+        id: 'sleepy',
+        name: 'نعسان',
+        svg: `<svg viewBox="0 0 100 100">
+          <!-- Nightcap with pom-pom -->
+          <path d="M24 44 C26 16, 62 8, 82 26 L68 38 L24 44 Z" fill="#6366f1"/>
+          <circle cx="84" cy="28" r="7" fill="#e0e7ff"/>
+          <circle cx="50" cy="58" r="26" fill="#fde047" stroke="#eab308" stroke-width="3"/>
+          <path d="M35 54 Q40 59 45 54" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M55 54 Q60 59 65 54" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="68" r="4.5" fill="#f43f5e"/>
+        </svg>`
+      },
+      {
+        id: 'love',
+        name: 'محبوب',
+        svg: `<svg viewBox="0 0 100 100">
+          <!-- Big heart crown/ears silhouette -->
+          <path d="M22 36 C12 22, 26 12, 34 24 C42 12, 52 24, 34 38 Z" fill="#ec4899"/>
+          <path d="M78 36 C88 22, 74 12, 66 24 C58 12, 48 24, 66 38 Z" fill="#ec4899"/>
+          <circle cx="50" cy="58" r="27" fill="#facc15" stroke="#eab308" stroke-width="3"/>
+          <path d="M35 50 C31 44, 38 40, 41 46 C44 40, 51 44, 47 50 L41 56 Z" fill="#ef4444"/>
+          <path d="M53 50 C49 44, 56 40, 59 46 C62 40, 69 44, 65 50 L59 56 Z" fill="#ef4444"/>
+          <path d="M39 66 Q50 75 61 66" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      }
+    ];
+
+    let audioCtx = null, soundEnabled = true;
+    function playTone(freq, dur, type = 'sine', delay = 0, vol = 0.14) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+    function playSuccess(s) { const b = Math.min(s * 30, 180); playTone(523 + b, 0.12, 'triangle', 0); playTone(659 + b, 0.12, 'triangle', 0.07); playTone(784 + b, 0.22, 'triangle', 0.14); }
+    function playWrong() { playTone(210, 0.14, 'sawtooth', 0, 0.07); playTone(165, 0.2, 'sawtooth', 0.09, 0.07); }
+    function playVictory() { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.25, 'triangle', i * 0.1, 0.16)); }
+
+    const canvas = document.getElementById('confettiCanvas'), ctx = canvas.getContext('2d');
+    let confettiPieces = [], confettiAnim = null;
+    function launchConfetti() {
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const colors = ['#ec4899', '#a855f7', '#10b981', '#facc15', '#38bdf8'];
+      confettiPieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width, y: -20 - Math.random() * 200,
+        w: 8 + Math.random() * 7, h: 5 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 4, vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * 360, vrot: (Math.random() - 0.5) * 10,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      renderConfetti();
+    }
+    function renderConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      for (const p of confettiPieces) {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+        if (p.y < canvas.height + 30) alive = true;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      }
+      if (alive) confettiAnim = requestAnimationFrame(renderConfetti);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    let score = 0, streak = 0, matchedCount = 0, attempts = 0, selectedCard = null;
+    const totalItems = EMOTIONS.length;
+    const itemsGrid = document.getElementById('itemsGrid'), shadowsGrid = document.getElementById('shadowsGrid');
+    const scoreVal = document.getElementById('scoreVal'), matchVal = document.getElementById('matchVal');
+    const comboPill = document.getElementById('comboPill'), comboVal = document.getElementById('comboVal');
+    const victoryModal = document.getElementById('victoryModal');
+
+    function shuffle(arr) {
+      const c = [...arr];
+      for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+      return c;
+    }
+
+    function spawnEffects(x, y, pts) {
+      const f = document.createElement('div');
+      f.className = 'float-score'; f.textContent = `+${pts} ⭐`;
+      f.style.left = `${x}px`; f.style.top = `${y}px`;
+      document.body.appendChild(f); setTimeout(() => f.remove(), 900);
+      const icons = ['⭐', '✨', '💖', '🌟'];
+      for (let i = 0; i < 8; i++) {
+        const s = document.createElement('div');
+        s.className = 'sparkle'; s.textContent = icons[i % icons.length];
+        const a = (Math.PI * 2 * i) / 8, d = 42 + Math.random() * 36;
+        s.style.left = `${x}px`; s.style.top = `${y}px`;
+        s.style.setProperty('--dx', `${Math.cos(a) * d}px`);
+        s.style.setProperty('--dy', `${Math.sin(a) * d - 16}px`);
+        document.body.appendChild(s); setTimeout(() => s.remove(), 800);
+      }
+    }
+
+    function updateHUD() {
+      scoreVal.textContent = score;
+      matchVal.textContent = `${matchedCount}/${totalItems}`;
+      if (streak >= 2) { comboVal.textContent = streak; comboPill.classList.add('show'); }
+      else comboPill.classList.remove('show');
+    }
+
+    function initGame() {
+      score = 0; streak = 0; matchedCount = 0; attempts = 0; selectedCard = null;
+      victoryModal.classList.remove('show');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      updateHUD();
+      itemsGrid.innerHTML = ''; shadowsGrid.innerHTML = '';
+
+      shuffle(EMOTIONS).forEach((item, idx) => {
+        const slot = document.createElement('div'); slot.className = 'item-slot';
+        const card = document.createElement('div'); card.className = 'item-card';
+        card.style.animationDelay = `${idx * 0.05}s`; card.dataset.id = item.id;
+        card.innerHTML = `${item.svg}<span class="item-label">${item.name}</span>`;
+        card.addEventListener('pointerdown', onPointerDown);
+        slot.appendChild(card); itemsGrid.appendChild(slot);
+      });
+
+      shuffle(EMOTIONS).forEach((item, idx) => {
+        const zone = document.createElement('div'); zone.className = 'shadow-zone';
+        zone.style.animationDelay = `${idx * 0.05}s`; zone.dataset.id = item.id;
+        zone.innerHTML = item.svg;
+        zone.addEventListener('click', () => {
+          if (zone.classList.contains('matched') || !selectedCard) return;
+          const card = selectedCard; card.classList.remove('selected'); selectedCard = null;
+          attemptMatch(card, zone);
+        });
+        shadowsGrid.appendChild(zone);
+      });
+    }
+
+    function getHoveredShadowZone(x, y) {
+      for (const z of document.querySelectorAll('.shadow-zone:not(.matched)')) {
+        const r = z.getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return z;
+      }
+      return null;
+    }
+
+    function onPointerDown(e) {
+      const card = e.currentTarget;
+      if (card.classList.contains('matched-hidden')) return;
+      e.preventDefault();
+      const startX = e.clientX, startY = e.clientY, rect = card.getBoundingClientRect();
+      let moved = false, ghost = null;
+
+      function onMove(ev) {
+        if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) {
+          moved = true;
+          ghost = card.cloneNode(true);
+          ghost.classList.add('drag-ghost');
+          ghost.style.width = `${rect.width}px`; ghost.style.height = `${rect.height}px`;
+          document.body.appendChild(ghost);
+          card.classList.add('dragging-source');
+        }
+        if (moved && ghost) {
+          ghost.style.left = `${ev.clientX}px`; ghost.style.top = `${ev.clientY}px`;
+          document.querySelectorAll('.shadow-zone.hovered').forEach((z) => z.classList.remove('hovered'));
+          const h = getHoveredShadowZone(ev.clientX, ev.clientY);
+          if (h) h.classList.add('hovered');
+        }
+      }
+
+      function cleanup() {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', cleanup);
+        document.querySelectorAll('.shadow-zone.hovered').forEach((z) => z.classList.remove('hovered'));
+        if (ghost) ghost.remove();
+        card.classList.remove('dragging-source');
+      }
+
+      function onUp(ev) {
+        cleanup();
+        if (!moved) {
+          if (selectedCard === card) { card.classList.remove('selected'); selectedCard = null; }
+          else { if (selectedCard) selectedCard.classList.remove('selected'); selectedCard = card; card.classList.add('selected'); }
+          return;
+        }
+        const target = getHoveredShadowZone(ev.clientX, ev.clientY);
+        if (target) attemptMatch(card, target);
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', cleanup);
+    }
+
+    function attemptMatch(sourceCard, targetZone) {
+      attempts++;
+      if (targetZone.dataset.id === sourceCard.dataset.id) {
+        streak++;
+        const pts = 10 + (streak >= 2 ? (streak - 1) * 5 : 0);
+        score += pts; matchedCount++;
+        targetZone.classList.add('matched');
+        const badge = document.createElement('div'); badge.className = 'check-badge'; badge.textContent = '✓';
+        targetZone.appendChild(badge);
+        sourceCard.classList.add('matched-hidden');
+        updateHUD(); playSuccess(streak);
+        const zr = targetZone.getBoundingClientRect();
+        spawnEffects(zr.left + zr.width / 2, zr.top + zr.height / 2, pts);
+
+        if (matchedCount === totalItems) {
+          setTimeout(() => {
+            playVictory(); launchConfetti();
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalAccuracy').textContent = `${Math.round((totalItems / Math.max(attempts, totalItems)) * 100)}%`;
+            victoryModal.classList.add('show');
+          }, 420);
+        }
+      } else {
+        streak = 0; updateHUD(); playWrong();
+        sourceCard.classList.remove('shake'); targetZone.classList.remove('shake');
+        void sourceCard.offsetWidth;
+        sourceCard.classList.add('shake'); targetZone.classList.add('shake');
+        setTimeout(() => { sourceCard.classList.remove('shake'); targetZone.classList.remove('shake'); }, 430);
+      }
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', initGame);
+    document.getElementById('playAgainBtn').addEventListener('click', initGame);
+    document.getElementById('soundToggle').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled; e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
+    initGame();
+  </script>
+</body>
+</html>

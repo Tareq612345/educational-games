@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>توصيل الطفل بالشعور المناسب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0ea5e9;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #0c4a6e 0%, #1e1b4b 55%, #0f172a 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    header {
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .home-link {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff; text-decoration: none; display: grid; place-items: center; font-size: 1.1rem;
+    }
+
+    .brand h1 { font-size: clamp(0.95rem, 2.5vw, 1.22rem); font-weight: 900; line-height: 1.15; }
+    .brand p { font-size: 0.75rem; color: #bae6fd; display: none; }
+    @media (min-width: 640px) { .brand p { display: block; } }
+
+    .hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-weight: 800;
+      font-size: clamp(0.78rem, 2vw, 0.9rem);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .pill.score { background: rgba(245, 158, 11, 0.22); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+    .btn-icon {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff; border-radius: 12px; padding: 5px 10px;
+      font-family: inherit; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+    }
+
+    /* Board with SVG line overlay */
+    .board-wrap {
+      flex: 1;
+      min-height: 0;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 14px 14px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .board-headers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(36px, 10vw, 120px);
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .col-title {
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .columns-area {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(36px, 10vw, 120px);
+      position: relative;
+    }
+
+    #linesSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
+    }
+
+    .col-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 0;
+      z-index: 10;
+    }
+
+    .connect-card {
+      flex: 1;
+      min-height: 0;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      border-radius: 20px;
+      border: 3px solid #e2e8f0;
+      box-shadow: 0 5px 0 #cbd5e1, 0 10px 20px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 6px 12px;
+      cursor: pointer;
+      touch-action: none;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .connect-card:hover { transform: scale(1.02); }
+
+    .connect-card.selected {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.45), 0 5px 0 #0284c7;
+      transform: scale(1.03);
+    }
+
+    .connect-card.hovered {
+      border-color: #facc15;
+      background: #fefce8;
+      transform: scale(1.04);
+    }
+
+    .connect-card.matched {
+      border-color: var(--success);
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      box-shadow: 0 4px 0 #34d399;
+      cursor: default;
+    }
+
+    .child-svg {
+      height: 85%;
+      max-height: 76px;
+      aspect-ratio: 1 / 1;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .emotion-emoji {
+      font-size: clamp(1.8rem, 4.5dvh, 2.7rem);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .card-label {
+      font-size: clamp(0.85rem, 2.2vw, 1.12rem);
+      font-weight: 900;
+      color: #0f172a;
+      pointer-events: none;
+    }
+
+    /* Connection Dot */
+    .node-dot {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #0ea5e9;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .child-card .node-dot { left: -9px; }
+    .emotion-card .node-dot { right: -9px; }
+    .connect-card.matched .node-dot { background: var(--success); }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shake 0.4s ease !important;
+      border-color: var(--danger) !important;
+      background: #fef2f2 !important;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.7); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center;
+      padding: 20px; z-index: 150;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      background: #fff; color: var(--text); border-radius: 32px; max-width: 430px; width: 100%;
+      padding: 32px 24px; text-align: center;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45), 0 10px 0 #cbd5e1;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-trophy { font-size: 4rem; margin-bottom: 6px; }
+    .modal h2 { font-size: 1.75rem; font-weight: 900; margin-bottom: 6px; }
+    .modal p { color: #64748b; font-size: 1rem; font-weight: 700; margin-bottom: 20px; }
+    .modal-stats { display: flex; gap: 12px; margin-bottom: 22px; }
+    .modal-stat { flex: 1; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 18px; padding: 12px; }
+    .modal-stat strong { display: block; font-size: 1.5rem; font-weight: 900; color: #0284c7; }
+    .modal-stat span { font-size: 0.82rem; color: #64748b; font-weight: 800; }
+
+    .play-again-btn {
+      width: 100%; border: none; border-radius: 18px; padding: 14px 24px;
+      font-family: inherit; font-size: 1.15rem; font-weight: 900; color: #fff;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      box-shadow: 0 6px 0 #0369a1; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <header>
+    <div class="brand">
+      <a class="home-link" href="../" title="الصفحة الرئيسية">🏠</a>
+      <div>
+        <h1>توصيل الطفل بالشعور</h1>
+        <p>اسحب خطاً من الطفل إلى الإيموشن المناسب أو اضغط عليهما للتوصيل</p>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="pill score">⭐ <span id="scoreVal">0</span></div>
+      <div class="pill">🔗 <span id="matchVal">0/5</span></div>
+      <button class="btn-icon" id="soundToggle">🔊</button>
+      <button class="btn-icon" id="resetBtn">🔄</button>
+    </div>
+  </header>
+
+  <div class="board-wrap">
+    <div class="board-headers">
+      <div class="col-title">🧒 الأطفال</div>
+      <div class="col-title">🎭 المشاعر</div>
+    </div>
+
+    <div class="columns-area" id="columnsArea">
+      <svg id="linesSvg"></svg>
+      <div class="col-list" id="childrenCol"></div>
+      <div class="col-list" id="emotionsCol"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="victoryModal">
+    <div class="modal">
+      <div class="modal-trophy">🌟</div>
+      <h2>أحسنت! توصيل ذكي!</h2>
+      <p>تعرّفت على جميع مشاعر الأطفال بنجاح</p>
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <strong id="finalScore">0</strong>
+          <span>النقاط</span>
+        </div>
+        <div class="modal-stat">
+          <strong id="finalAccuracy">100%</strong>
+          <span>الدقة</span>
+        </div>
+      </div>
+      <button class="play-again-btn" id="playAgainBtn">العب مرة تانية 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    const PAIRS = [
+      {
+        id: 'happy',
+        label: 'سعيد',
+        emoji: '😄',
+        color: '#10b981',
+        childSvg: `<svg class="child-svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="54" r="32" fill="#fed7aa"/>
+          <path d="M18 46 C18 20, 82 20, 82 46 C70 34, 30 34, 18 46 Z" fill="#78350f"/>
+          <path d="M35 50 Q39 44 43 50" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M57 50 Q61 44 65 50" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <circle cx="30" cy="58" r="5" fill="#fb7185" opacity="0.5"/>
+          <circle cx="70" cy="58" r="5" fill="#fb7185" opacity="0.5"/>
+          <path d="M36 62 Q50 76 64 62 Z" fill="#ef4444" stroke="#1e293b" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        id: 'sad',
+        label: 'حزين',
+        emoji: '😢',
+        color: '#38bdf8',
+        childSvg: `<svg class="child-svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="54" r="32" fill="#fde68a"/>
+          <path d="M18 48 C20 18, 80 18, 82 48 C68 38, 32 38, 18 48 Z" fill="#1e293b"/>
+          <circle cx="39" cy="50" r="3.5" fill="#1e293b"/>
+          <circle cx="61" cy="50" r="3.5" fill="#1e293b"/>
+          <path d="M36 62 C33 69, 39 69, 36 62 Z" fill="#0ea5e9"/>
+          <path d="M64 62 C61 69, 67 69, 64 62 Z" fill="#0ea5e9"/>
+          <path d="M38 72 Q50 62 62 72" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'angry',
+        label: 'غاضب',
+        emoji: '😠',
+        color: '#ef4444',
+        childSvg: `<svg class="child-svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="54" r="32" fill="#fca5a5"/>
+          <path d="M18 44 L28 24 L40 34 L52 20 L64 34 L76 24 L82 44 Z" fill="#991b1b"/>
+          <path d="M33 44 L44 50 M67 44 L56 50" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="39" cy="54" r="3.5" fill="#1e293b"/>
+          <circle cx="61" cy="54" r="3.5" fill="#1e293b"/>
+          <path d="M38 70 Q50 62 62 70" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'surprised',
+        label: 'مندهش',
+        emoji: '😮',
+        color: '#a855f7',
+        childSvg: `<svg class="child-svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="54" r="32" fill="#fed7aa"/>
+          <path d="M18 46 C22 18, 78 18, 82 46 C72 30, 28 30, 18 46 Z" fill="#f59e0b"/>
+          <path d="M33 40 Q39 34 45 40 M55 40 Q61 34 67 40" stroke="#1e293b" stroke-width="2.5" fill="none"/>
+          <circle cx="39" cy="49" r="4.5" fill="#1e293b"/>
+          <circle cx="61" cy="49" r="4.5" fill="#1e293b"/>
+          <ellipse cx="50" cy="67" rx="7" ry="9" fill="#991b1b"/>
+        </svg>`
+      },
+      {
+        id: 'sleepy',
+        label: 'نعسان',
+        emoji: '😴',
+        color: '#6366f1',
+        childSvg: `<svg class="child-svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="54" r="32" fill="#fde68a"/>
+          <path d="M18 46 C20 20, 80 20, 82 46 C66 36, 34 36, 18 46 Z" fill="#4f46e5"/>
+          <path d="M34 52 Q39 57 44 52 M56 52 Q61 57 66 52" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="67" r="4.5" fill="#fb7185"/>
+          <text x="72" y="28" font-size="14" font-weight="900" fill="#6366f1">Z</text>
+        </svg>`
+      }
+    ];
+
+    let audioCtx = null, soundEnabled = true;
+    function playTone(freq, dur, type = 'sine', delay = 0, vol = 0.14) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+    function playSuccess() { playTone(523, 0.12, 'triangle', 0); playTone(659, 0.12, 'triangle', 0.08); playTone(784, 0.22, 'triangle', 0.16); }
+    function playWrong() { playTone(210, 0.14, 'sawtooth', 0, 0.07); playTone(165, 0.2, 'sawtooth', 0.09, 0.07); }
+    function playVictory() { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.25, 'triangle', i * 0.1, 0.16)); }
+
+    const canvas = document.getElementById('confettiCanvas'), ctx = canvas.getContext('2d');
+    let confettiPieces = [], confettiAnim = null;
+    function launchConfetti() {
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const colors = ['#38bdf8', '#10b981', '#facc15', '#ec4899', '#6366f1'];
+      confettiPieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width, y: -20 - Math.random() * 200,
+        w: 8 + Math.random() * 7, h: 5 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 4, vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * 360, vrot: (Math.random() - 0.5) * 10,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      renderConfetti();
+    }
+    function renderConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      for (const p of confettiPieces) {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+        if (p.y < canvas.height + 30) alive = true;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      }
+      if (alive) confettiAnim = requestAnimationFrame(renderConfetti);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    let score = 0, matchedCount = 0, attempts = 0, selectedChild = null, matchedPairs = [];
+    const childrenCol = document.getElementById('childrenCol');
+    const emotionsCol = document.getElementById('emotionsCol');
+    const linesSvg = document.getElementById('linesSvg');
+    const columnsArea = document.getElementById('columnsArea');
+    const victoryModal = document.getElementById('victoryModal');
+
+    function shuffle(arr) {
+      const c = [...arr];
+      for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+      return c;
+    }
+
+    function getDotCenter(dotEl) {
+      const areaR = columnsArea.getBoundingClientRect();
+      const dotR = dotEl.getBoundingClientRect();
+      return {
+        x: dotR.left + dotR.width / 2 - areaR.left,
+        y: dotR.top + dotR.height / 2 - areaR.top
+      };
+    }
+
+    function makeCurvePath(p1, p2) {
+      const cx = (p1.x + p2.x) / 2;
+      return `M ${p1.x} ${p1.y} C ${cx} ${p1.y}, ${cx} ${p2.y}, ${p2.x} ${p2.y}`;
+    }
+
+    function redrawLines(tempLine = null) {
+      linesSvg.innerHTML = '';
+      for (const pair of matchedPairs) {
+        const p1 = getDotCenter(pair.childCard.querySelector('.node-dot'));
+        const p2 = getDotCenter(pair.emotionCard.querySelector('.node-dot'));
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', makeCurvePath(p1, p2));
+        path.setAttribute('stroke', pair.color);
+        path.setAttribute('stroke-width', '5');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('fill', 'none');
+        linesSvg.appendChild(path);
+      }
+      if (tempLine) linesSvg.appendChild(tempLine);
+    }
+
+    function updateHUD() {
+      document.getElementById('scoreVal').textContent = score;
+      document.getElementById('matchVal').textContent = `${matchedCount}/${PAIRS.length}`;
+    }
+
+    function initGame() {
+      score = 0; matchedCount = 0; attempts = 0; selectedChild = null; matchedPairs = [];
+      victoryModal.classList.remove('show');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      childrenCol.innerHTML = ''; emotionsCol.innerHTML = ''; linesSvg.innerHTML = '';
+      updateHUD();
+
+      shuffle(PAIRS).forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'connect-card child-card';
+        card.dataset.id = item.id;
+        card.dataset.color = item.color;
+        card.innerHTML = `${item.childSvg}<div class="node-dot"></div>`;
+        card.addEventListener('pointerdown', onChildPointerDown);
+        childrenCol.appendChild(card);
+      });
+
+      shuffle(PAIRS).forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'connect-card emotion-card';
+        card.dataset.id = item.id;
+        card.innerHTML = `<div class="node-dot"></div><span class="emotion-emoji">${item.emoji}</span><span class="card-label">${item.label}</span>`;
+        card.addEventListener('click', () => {
+          if (card.classList.contains('matched') || !selectedChild) return;
+          const c = selectedChild; c.classList.remove('selected'); selectedChild = null;
+          attemptConnect(c, card);
+        });
+        emotionsCol.appendChild(card);
+      });
+    }
+
+    function getHoveredEmotion(x, y) {
+      for (const c of document.querySelectorAll('.emotion-card:not(.matched)')) {
+        const r = c.getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return c;
+      }
+      return null;
+    }
+
+    function onChildPointerDown(e) {
+      const card = e.currentTarget;
+      if (card.classList.contains('matched')) return;
+      e.preventDefault();
+      const startX = e.clientX, startY = e.clientY;
+      let moved = false;
+
+      function onMove(ev) {
+        if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) moved = true;
+        if (moved) {
+          const areaR = columnsArea.getBoundingClientRect();
+          const p1 = getDotCenter(card.querySelector('.node-dot'));
+          const p2 = { x: ev.clientX - areaR.left, y: ev.clientY - areaR.top };
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', makeCurvePath(p1, p2));
+          path.setAttribute('stroke', '#38bdf8');
+          path.setAttribute('stroke-width', '5');
+          path.setAttribute('stroke-dasharray', '8 6');
+          path.setAttribute('fill', 'none');
+          redrawLines(path);
+
+          document.querySelectorAll('.emotion-card.hovered').forEach((c) => c.classList.remove('hovered'));
+          const h = getHoveredEmotion(ev.clientX, ev.clientY);
+          if (h) h.classList.add('hovered');
+        }
+      }
+
+      function cleanup() {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', cleanup);
+        document.querySelectorAll('.emotion-card.hovered').forEach((c) => c.classList.remove('hovered'));
+        redrawLines();
+      }
+
+      function onUp(ev) {
+        const target = moved ? getHoveredEmotion(ev.clientX, ev.clientY) : null;
+        cleanup();
+        if (!moved) {
+          if (selectedChild === card) { card.classList.remove('selected'); selectedChild = null; }
+          else { if (selectedChild) selectedChild.classList.remove('selected'); selectedChild = card; card.classList.add('selected'); }
+          return;
+        }
+        if (target) attemptConnect(card, target);
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', cleanup);
+    }
+
+    function attemptConnect(childCard, emotionCard) {
+      attempts++;
+      if (childCard.dataset.id === emotionCard.dataset.id) {
+        score += 10; matchedCount++;
+        childCard.classList.add('matched');
+        emotionCard.classList.add('matched');
+        matchedPairs.push({ childCard, emotionCard, color: childCard.dataset.color });
+        redrawLines();
+        updateHUD();
+        playSuccess();
+
+        if (matchedCount === PAIRS.length) {
+          setTimeout(() => {
+            playVictory(); launchConfetti();
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalAccuracy').textContent = `${Math.round((PAIRS.length / Math.max(attempts, PAIRS.length)) * 100)}%`;
+            victoryModal.classList.add('show');
+          }, 420);
+        }
+      } else {
+        playWrong();
+        childCard.classList.remove('shake'); emotionCard.classList.remove('shake');
+        void childCard.offsetWidth;
+        childCard.classList.add('shake'); emotionCard.classList.add('shake');
+        setTimeout(() => { childCard.classList.remove('shake'); emotionCard.classList.remove('shake'); }, 420);
+      }
+    }
+
+    window.addEventListener('resize', () => redrawLines());
+    document.getElementById('resetBtn').addEventListener('click', initGame);
+    document.getElementById('playAgainBtn').addEventListener('click', initGame);
+    document.getElementById('soundToggle').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled; e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
+    initGame();
+  </script>
+</body>
+</html>
