@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -152,24 +152,18 @@
       const card = document.createElement('div');
       card.className = 'qr-card';
 
-      const canvas = document.createElement('canvas');
-      QRCode.toCanvas(canvas, item.url, {
-        width: 210,
-        margin: 2,
-        color: { dark: '#0f172a', light: '#ffffff' }
-      });
-
       const box = document.createElement('div');
       box.className = 'qr-box';
-      box.appendChild(canvas);
 
       const dlBtn = document.createElement('button');
       dlBtn.className = 'dl-btn';
       dlBtn.textContent = '⬇️ تحميل صورة QR';
       dlBtn.addEventListener('click', () => {
+        const c = box.querySelector('canvas');
+        const img = box.querySelector('img');
         const a = document.createElement('a');
         a.download = item.file;
-        a.href = canvas.toDataURL('image/png');
+        a.href = c ? c.toDataURL('image/png') : img.src;
         a.click();
       });
 
@@ -178,6 +172,15 @@
         <h2>${item.title}</h2>
       `;
       card.appendChild(box);
+
+      new QRCode(box, {
+        text: item.url,
+        width: 210,
+        height: 210,
+        colorDark: '#0f172a',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
 
       const urlEl = document.createElement('div');
       urlEl.className = 'url-text';
