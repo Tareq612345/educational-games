@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رموز QR للألعاب التعليمية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #312e81 0%, #1e1b4b 45%, #0f172a 100%);
+      min-height: 100dvh;
+      color: #fff;
+      padding: 24px 16px 40px;
+      display: flex;
+      justify-content: center;
+    }
+    .container { max-width: 1060px; width: 100%; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 24px;
+    }
+    .title-wrap h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 900; }
+    .title-wrap p { color: #cbd5e1; font-size: 0.98rem; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      font-family: inherit; font-weight: 800; font-size: 0.95rem;
+      padding: 10px 18px; border-radius: 14px; border: none; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-home { background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); }
+    .btn-print { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 0 #047857; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .qr-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 26px;
+      padding: 22px 18px;
+      text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 6px 0 #cbd5e1;
+    }
+    .group-tag {
+      font-size: 0.78rem; font-weight: 800; padding: 3px 12px; border-radius: 999px;
+      background: #e0e7ff; color: #3730a3;
+    }
+    .group-tag.friend { background: #fce7f3; color: #9d174d; }
+    .group-tag.portal { background: #d1fae5; color: #065f46; }
+
+    .qr-card h2 { font-size: 1.22rem; font-weight: 900; }
+    .qr-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 12px;
+      display: grid; place-items: center;
+    }
+    .qr-box canvas { display: block; border-radius: 8px; }
+    .url-text {
+      font-size: 0.75rem;
+      color: #475569;
+      word-break: break-all;
+      direction: ltr;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 10px;
+      width: 100%;
+    }
+    .dl-btn {
+      width: 100%; padding: 10px; border: none; border-radius: 14px;
+      font-family: inherit; font-weight: 800; font-size: 0.95rem;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9); color: #fff;
+      cursor: pointer; box-shadow: 0 4px 0 #3730a3;
+    }
+    .dl-btn:active { transform: translateY(2px); }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 10px; }
+      .actions { display: none; }
+      .qr-card { box-shadow: none; border: 2px solid #cbd5e1; break-inside: avoid; }
+      .dl-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="title-wrap">
+        <h1>📱 رموز QR للألعاب التعليمية</h1>
+        <p>امسح الرمز بكاميرا الهاتف لفتح اللعبة مباشرة، أو حمّل الصورة أو اطبع الصفحة</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-home" href="../">🏠 البوابة الرئيسية</a>
+        <button class="btn btn-print" onclick="window.print()">🖨️ طباعة الكل</button>
+      </div>
+    </div>
+
+    <div class="grid" id="qrGrid"></div>
+  </div>
+
+  <script>
+    const LINKS = [
+      {
+        title: 'لعبة الشكل وظله',
+        group: 'ألعابك',
+        tagClass: '',
+        url: 'https://tareq612345.github.io/educational-games/shadow-match/',
+        file: 'qr-shadow-match.png'
+      },
+      {
+        title: 'لعبة تكوين الجمل',
+        group: 'ألعابك',
+        tagClass: '',
+        url: 'https://tareq612345.github.io/educational-games/sentence-builder/',
+        file: 'qr-sentence-builder.png'
+      },
+      {
+        title: 'الشكل وظله: المشاعر',
+        group: 'ألعاب صاحبتك',
+        tagClass: 'friend',
+        url: 'https://tareq612345.github.io/educational-games/emotions-shadow/',
+        file: 'qr-emotions-shadow.png'
+      },
+      {
+        title: 'توصيل الطفل بالشعور',
+        group: 'ألعاب صاحبتك',
+        tagClass: 'friend',
+        url: 'https://tareq612345.github.io/educational-games/emotions-connect/',
+        file: 'qr-emotions-connect.png'
+      },
+      {
+        title: 'البوابة الرئيسية (كل الألعاب)',
+        group: 'الرابط الشامل',
+        tagClass: 'portal',
+        url: 'https://tareq612345.github.io/educational-games/',
+        file: 'qr-all-games.png'
+      }
+    ];
+
+    const grid = document.getElementById('qrGrid');
+
+    LINKS.forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'qr-card';
+
+      const canvas = document.createElement('canvas');
+      QRCode.toCanvas(canvas, item.url, {
+        width: 210,
+        margin: 2,
+        color: { dark: '#0f172a', light: '#ffffff' }
+      });
+
+      const box = document.createElement('div');
+      box.className = 'qr-box';
+      box.appendChild(canvas);
+
+      const dlBtn = document.createElement('button');
+      dlBtn.className = 'dl-btn';
+      dlBtn.textContent = '⬇️ تحميل صورة QR';
+      dlBtn.addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.download = item.file;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      });
+
+      card.innerHTML = `
+        <span class="group-tag ${item.tagClass}">${item.group}</span>
+        <h2>${item.title}</h2>
+      `;
+      card.appendChild(box);
+
+      const urlEl = document.createElement('div');
+      urlEl.className = 'url-text';
+      urlEl.textContent = item.url;
+      card.appendChild(urlEl);
+      card.appendChild(dlBtn);
+
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
