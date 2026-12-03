@@ -455,7 +455,14 @@
       childrenCol.innerHTML = ''; emotionsCol.innerHTML = ''; linesSvg.innerHTML = '';
       updateHUD();
 
-      shuffle(PAIRS).forEach((item) => {
+      const shuffledChildren = shuffle(PAIRS);
+      let shuffledEmotions = shuffle(PAIRS);
+      // Guarantee random non-aligned order so no child sits directly across from its own emotion
+      while (shuffledEmotions.some((item, i) => item.id === shuffledChildren[i].id)) {
+        shuffledEmotions = shuffle(PAIRS);
+      }
+
+      shuffledChildren.forEach((item) => {
         const card = document.createElement('div');
         card.className = 'connect-card child-card';
         card.dataset.id = item.id;
@@ -465,7 +472,7 @@
         childrenCol.appendChild(card);
       });
 
-      shuffle(PAIRS).forEach((item) => {
+      shuffledEmotions.forEach((item) => {
         const card = document.createElement('div');
         card.className = 'connect-card emotion-card';
         card.dataset.id = item.id;
